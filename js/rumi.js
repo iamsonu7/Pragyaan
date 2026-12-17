@@ -40,7 +40,9 @@
     tap: pose({ hx: -10, hy: -14, sx: 13.5, sy: -11, arch: -1, hdx: 9, hdy: -4, hr: 8, tb: -140, tc: 3, ts: 8, ear: 4 }),
     air: pose({ hx: -13.5, hy: -16, sx: 13.5, sy: -16, arch: -1.6, rh: 5.8, rs: 6, hdx: 8.5, hdy: -6, tb: -178, tc: 1, ts: 2, ear: -8 }),
     loaf: pose({ hx: -9, hy: -6.6, sx: 8, sy: -7, arch: 1.6, rh: 6.6, rs: 6.4, hdx: 7, hdy: -3.8, hr: 9, tb: -215, tc: -30, ts: 1, ear: -4 }),
-    excited: pose({ hdy: -8, hr: -6, tb: -98, tc: 6, ts: 11, ear: 8 })
+    excited: pose({ hdy: -8, hr: -6, tb: -98, tc: 6, ts: 11, ear: 8 }),
+    /* the stunt: a full split across a gap, front paws on one box, hind paws on the other */
+    split: pose({ hx: -14.5, hy: -13.4, sx: 14.5, sy: -14.2, arch: .2, rh: 5.8, rs: 6, hdx: 4.5, hdy: -8.6, hr: -5, tb: -96, tc: 12, ts: 9, ear: 6 })
   };
 
   var TAIL_N = 7, TAIL_SEG = 3.35;
@@ -67,6 +69,7 @@
     s.sleep = 0;
     s.tapPhase = 0;
     s.expr = null;
+    s.shades = false; s.shadesY = -16;
     s.tail = []; for (var i = 0; i < TAIL_N; i++) s.tail.push(s.cur.tb + s.cur.tc * i);
     s.paws = null;
     s.shadow = 1;
@@ -124,6 +127,10 @@
     s.happy = mk("path", { d: "M -4.4 .9 Q -2.4 -1.9 -.4 .9 M 3.5 .9 Q 5.4 -1.9 7.3 .9", fill: "none", stroke: COL.eye, "stroke-width": 1.25, "stroke-linecap": "round" }, H);
     s.closed = mk("path", { d: "M -4.4 .6 Q -2.4 1.9 -.4 .6 M 3.5 .6 Q 5.4 1.9 7.3 .6", fill: "none", stroke: COL.eye, "stroke-width": 1.1, "stroke-linecap": "round" }, H);
     mk("path", { d: "M .7 2.5 Q 1.6 1.9 2.5 2.5 Q 1.6 3.6 .7 2.5 Z", fill: COL.nose }, H);
+    /* "deal with it" shades, only worn for the intro stunt */
+    s.shadesG = mk("g", { opacity: 0 }, H);
+    mk("path", { d: "M -5.9 -1.9 H .9 V .4 Q .9 2.9 -2.5 2.9 Q -5.9 2.9 -5.9 .4 Z M 2.1 -1.9 H 8.9 V .4 Q 8.9 2.9 5.5 2.9 Q 2.1 2.9 2.1 .4 Z M .9 -1.4 H 2.1 M -5.9 -1.6 L -9.2 -2.6 M 8.9 -1.6 L 10.6 -2.4", fill: "#101a38", stroke: "#101a38", "stroke-width": .7, "stroke-linejoin": "round" }, s.shadesG);
+    mk("path", { d: "M -4.6 -1 L -3.2 -1 L -4.4 .6 Z M 3.4 -1 L 4.8 -1 L 3.6 .6 Z", fill: "#ffffff", opacity: .7 }, s.shadesG);
     s.mouthW = mk("path", { d: "M .1 4.2 Q .85 5 1.6 4.2 Q 2.35 5 3.1 4.2", fill: "none", stroke: COL.line, "stroke-width": .75, "stroke-linecap": "round" }, H);
     s.mouthO = mk("ellipse", { cx: 1.6, cy: 4.7, rx: 1.15, ry: 1.2, fill: "#d0567f" }, H);
     mk("path", { d: "M -3.4 3.6 L -8.6 2.8 M -3.4 4.6 L -8.4 5.2 M 6.6 3.6 L 11.8 2.8 M 6.6 4.6 L 11.6 5.2", stroke: "#ffffff", "stroke-width": .45, "stroke-linecap": "round", opacity: .9 }, H);
@@ -222,6 +229,8 @@
       T = { fn: { x: F.x + 2.2, y: 0 }, ff: { x: F.x + 3.4, y: 0 }, hn: { x: B.x - 1, y: 0 }, hf: { x: B.x, y: 0 } };
     } else if (s.state === "pounce") {
       T = { fn: { x: F.x + 3, y: 0 }, ff: { x: F.x + 4.2, y: 0 }, hn: { x: B.x - .5, y: 0 }, hf: { x: B.x + .6, y: 0 } };
+    } else if (s.state === "split") {
+      T = { fn: { x: F.x + 8.6, y: 0 }, ff: { x: F.x + 10.4, y: 0 }, hn: { x: B.x - 8.8, y: 0 }, hf: { x: B.x - 7, y: 0 } };
     } else if (s.state === "loaf") {
       T = { fn: { x: F.x + 4.2, y: -.7 }, ff: { x: F.x + 5.2, y: -.7 }, hn: { x: B.x + 5.2, y: -.6 }, hf: { x: B.x + 6.2, y: -.6 } };
     } else {
@@ -305,6 +314,10 @@
     var tw = s.earTw > 0 ? Math.sin((s.earTw / .22) * Math.PI) * -18 : 0;
     s.earL.setAttribute("transform", "rotate(" + f(-c.ear * .8) + " -6 -5)");
     s.earR.setAttribute("transform", "rotate(" + f(c.ear + tw) + " 7 -6)");
+
+    s.shadesY += ((s.shades ? 0 : -16) - s.shadesY) * damp(s.shades ? 7 : 12, dt);
+    s.shadesG.setAttribute("transform", "translate(0 " + f(s.shadesY) + ")");
+    s.shadesG.setAttribute("opacity", f(clamp(1 + s.shadesY / 10, 0, 1)));
 
     s.talk = Math.max(0, s.talk - dt);
     var open = s.talk > 0 && Math.sin(s.t * 30) > 0;

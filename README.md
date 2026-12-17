@@ -34,9 +34,9 @@ The positions of the boxes on the map are in `js/app.js` (`LAYOUT`). Colours are
 
 Rumi is the little blue kitten who guides you. She enters on the start screen, then walks and jumps across the tops of the stage boxes. She never flies: if you move a box in `LAYOUT`, her jump routes are worked out again on load, and a jump whose arc would hit a box is never used. Click anywhere on the map and she goes there. Click a stage and she runs over, paws it, and it opens. Turn her off with the switch at the bottom of the sidebar.
 
-Sounds: Rumi has no voice; her lines are text only. Buttons make a faint tick, views a soft swoosh and ticked tasks a pop, all synthesised in `js/sound.js` (no audio files). The **Sound** switch in the sidebar mutes them (remembered per browser).
+Sounds: Rumi has no voice; her lines are text only. Small effects are synthesised in `js/sound.js` (no audio files): button ticks, view swooshes, a pop when her speech bubble appears, a whoosh when she jumps and a pat when she lands, a soft tick when you hover a stage, a chime for a ticked task (a little fanfare when all are done), a paper sound for PDFs, and a bass drop when her shades go on in the intro. The **Sound** switch in the sidebar mutes them (remembered per browser).
 
-After the start screen, Rumi sits in the middle and gives a short brief as rolling captions (`guide.brief` in `content.js`, one caption per line). Click anywhere, press Enter or press **skip** to go straight to the board. Write `{name}` in any of her lines to use the leader's name (`meta.leader`).
+After the start screen, Rumi leaps into a split across two boxes, puts on her shades, and introduces herself as Baddie Rumi (the only place that name is used) with rolling captions (`guide.brief` in `content.js`, one caption per line). Click anywhere, press Enter or press **skip** to go straight to the board. Write `{name}` in any of her lines to use the leader's name (`meta.leader`).
 
 Start screen photo: put it at `img/intro.jpg`.
 

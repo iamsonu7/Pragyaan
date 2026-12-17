@@ -1155,85 +1155,91 @@ about a minute. Export as PDF with the contact number on every page.`
   /* ---------------------------------------------------------------
      THE GUIDE (mascot). Pre-written lines, no AI.
      {name} = meta.leader, {days} = days to the fest, {left} = open to-do tasks.
-     Rumi talks to the leader as a friend: by name, warm, never "master".
+     Rumi is a baddie: casual, cheeky, Indian memes, the odd swear. She uses
+     the leader's name now and then, never "master", never in every line.
      --------------------------------------------------------------- */
   guide: {
     name: "Rumi",
     /* start screen */
-    intro: "should we go, {name}? i'm getting bored.",
-    introGo: "yay! let's go, {name}!",
-    /* The brief Rumi gives between the start screen and the board.
-       Each line is one caption. About 50 words in all. */
+    intro: "should we go? i'm getting bored.",
+    introGo: "finally. let's go.",
+    /* The brief between the start screen and the board. She does a split
+       across two boxes and says this. The only place she is "Baddie Rumi".
+       One caption per line, about 50 words in all. */
     brief: [
-      "hi! i'm Rumi.",
-      "{name} loves animals. that's why i'm here,",
-      "helping run this board with you.",
-      "this is the Pragyan 2026 sponsorship command room:",
+      "yo. i'm Baddie Rumi.",
+      "someone here loves animals way too much, so now i run this place.",
+      "this is the Pragyan 2026 sponsorship command room.",
       "every step, from research to the signed deal.",
-      "click any box and i'll run over and open it.",
-      "tick tasks as you finish them.",
-      "ready? let's go."
+      "click any box, i'll run over and open it.",
+      "tick your tasks. no excuses.",
+      "picture abhi baaki hai. let's fucking go."
     ],
     briefSkip: "skip",
     landing: [
-      "okay {name}, stage 1 first. that's where it all starts.",
-      "hi {name}! let's start here, at Data & context.",
-      "here we go, {name}. stage 1, then we climb."
+      "okay, stage 1 first. don't argue.",
+      "start here. trust the process.",
+      "{name}, stage 1. homework time, no shortcuts."
     ],
     nodes: {
-      s1: "homework first, {name}. the inventory list is still open.",
-      s2: "this is where prices live, {name}. always anchor high.",
-      "A-pro": "big brands, {name}! monster hunting starts in january.",
-      "A-out": "warm intro first, then the deck. same day, {name}.",
-      "B-pro": "startups! incubators are pure gold, {name}.",
-      "B-out": "dm the founder directly. short and sweet, {name}.",
-      "C-pro": "vendors! the sandwich lady goes first, {name}.",
-      "C-out": "visit in the evening, {name}. that's when owners are in.",
-      s5: "no price floors set yet, {name}. hmm, let's fix that.",
-      s6: "one checklist per sponsor, {name}. promises kept.",
-      s7: "send recaps fast, {name}. renewals are the real money.",
-      warm: "professors first, {name}. give them one week.",
-      side: "post daily, {name}. log the reach every sunday."
+      s1: "homework first. the inventory list is still open, damn it.",
+      s2: "prices live here. anchor high, always.",
+      "A-pro": "big brands. monster hunting starts in january.",
+      "A-out": "warm intro first, deck the same day. bas.",
+      "B-pro": "startups. incubators are pure gold.",
+      "B-out": "dm the founder. short. no essays.",
+      "C-pro": "vendors! the sandwich lady goes first.",
+      "C-out": "go in the evening. that's when owners are in.",
+      s5: "no price floors yet? shit. fix that, {name}.",
+      s6: "one checklist per sponsor. promises kept.",
+      s7: "recap fast. renewals are the real paisa.",
+      warm: "professors first. give them one week.",
+      side: "post daily. log the reach on sundays."
     },
     panels: {
-      tactics: "say the price, {name}, then stay quiet. they'll talk.",
-      prompts: "copy, paste, and check every link, okay {name}?",
-      sheet: "these links aren't real yet, {name}. add them soon.",
-      contacts: "empty for now, {name}. it fills up as we go.",
-      todo: "{left} left, {name}. let's knock out the top one.",
-      downloads: "save as pdf, {name}. i'll stamp your name on it.",
-      vocab: "fancy sponsor words. you've got this, {name}.",
-      rules: "payment first, setup after. always, {name}.",
-      team: "no names yet, {name}. the team comes later.",
-      parking: "good ideas on hold, {name}. not forgotten."
+      tactics: "say the price, then shut up. they'll talk.",
+      prompts: "copy, paste, then check every damn link.",
+      sheet: "these links are fake. add the real ones.",
+      contacts: "empty. for now.",
+      todo: "{left} left. top one first.",
+      downloads: "save as pdf. i'll stamp it.",
+      vocab: "fancy sponsor words. easy peasy.",
+      rules: "payment first, setup after. non-negotiable.",
+      team: "no names yet. squad loading...",
+      parking: "ideas on hold. not dead."
     },
     tips: [
-      "an instant yes means we priced too low, {name}.",
-      "trade, don't give, {name}. every extra earns something.",
-      "'not now' means later, {name}. note the month.",
-      "no reply usually means the wrong person, {name}.",
-      "discount or extra, {name}. never both.",
-      "one hard number beats big claims, {name}.",
-      "follow up in 3 days, {name}. politely.",
-      "fun fact: {name} loves animals. that's why i exist.",
-      "{name} made this board, and i keep it company."
+      "instant yes? we priced too low. shit.",
+      "trade, don't give. ever.",
+      "'not now' means later. note the month.",
+      "no reply? wrong person. move on.",
+      "discount or extra. never both.",
+      "one hard number beats big claims.",
+      "follow up in 3 days. politely-ish.",
+      "paisa hi paisa hoga. trust me.",
+      "how's the josh? high, sir!",
+      "kya baat hai. look at us, working.",
+      "rasode mein kaun tha? me. it was me.",
+      "small cat, big boss energy.",
+      "whoever drew this map has good taste. in cats too."
     ],
-    arrive: ["here, {name}?", "comfy spot. thanks, {name}.", "mrrp. now what, {name}?", "nice view from here, {name}.", "okay {name}, i'm here."],
-    opening: ["got it, {name}!", "opening it for you!", "on it, {name}."],
+    arrive: ["here?", "comfy as fuck.", "mrrp. now what?", "nice view.", "aisa kya? okay."],
+    opening: ["got it!", "on it.", "opening. hold your horses."],
     nudge: [
-      "psst, {name}. this one's still waiting.",
-      "{name}, this one has to-dos left.",
-      "look here, {name}? unfinished stuff."
+      "psst. this one's still waiting.",
+      "this one has to-dos. just saying.",
+      "utha le re baba... or finish this one.",
+      "{name}, this one. come on."
     ],
-    wake: "huh? i'm up, {name}. just resting my eyes.",
-    taskDone: ["nice one, {name}! {left} to go.", "done! {left} left, {name}.", "ooh, progress. proud of you, {name}."],
-    allDone: "all done, {name}?! treats please.",
-    taskUndone: "back on the list, {name}. no worries.",
-    copied: "copied, {name}!",
-    placeholder: "that's a fake link, {name}. add the real one.",
-    pdf: "save as pdf, {name}. i stamped it.",
-    pitch: "no watermark on this one, {name}. it's for sponsors.",
-    back: "back to the map, {name}."
+    wake: "huh? i'm up. damn.",
+    taskDone: ["nice. {left} to go.", "done! {left} left. kya baat hai.", "holy shit, progress.", "proud of you, {name}. {left} left."],
+    allDone: "all done?! fuck yeah. treats now.",
+    taskUndone: "back on the list. happens.",
+    copied: "copied!",
+    placeholder: "fake link. add the real one.",
+    pdf: "save as pdf. stamped it.",
+    pitch: "no watermark on this one. it's for sponsors.",
+    back: "back to the map."
   },
 
   /* ---------------------------------------------------------------

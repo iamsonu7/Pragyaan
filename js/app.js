@@ -346,7 +346,7 @@
      them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
-  var Sfx = window.Sfx || { tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
+  var Sfx = window.Sfx || { blip: function () {}, hop: function () {}, land: function () {}, hover: function () {}, chime: function () {}, fanfare: function () {}, paper: function () {}, sparkle: function () {}, drop: function () {}, thunk: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
   var KK = window.Rumi.K;
   function fill(str) { return String(str).replace(/\{name\}/g, C.meta.leader || "boss").replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
   var guideOn = store.get("pragyan.guide") !== "0";
@@ -365,6 +365,7 @@
         clearInterval(typer); clearTimeout(hider);
         text = fill(text);
         el.hidden = false;
+        Sfx.blip();
         el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
         if (reduceMotion.matches) el.textContent = text;
         else {
@@ -514,6 +515,7 @@
       w.wake();
       if (w.act) return;
       w.cat.set("excited");
+      Sfx.sparkle();
       w.cat.say();
       var tip = pick(G.tips);
       w.bubble.say(tip);
@@ -584,6 +586,7 @@
           a.T = Math.max(.34, Math.min(.72, .26 + dpx / 820));
           a.h = arcH(a.y0, a.y1);
           cat.squash(-.14);
+          Sfx.hop();
         }
       } else if (a.phase === "air") {
         var u = Math.min(1, a.t / a.T);
@@ -597,7 +600,7 @@
         if (u >= 1) {
           w.x = a.x1; w.y = a.y1; w.pid = e.to;
           cat.squash(.22); cat.shadow = 1;
-          if (e.y1 < e.y0 - 8) Sfx.pat();
+          Sfx.land(e.y1 > e.y0 + 120);
           a.phase = "land"; a.t = 0;
           cat.set(e.y1 >= e.y0 - 8 && w.plan.length && w.v * scale > 120 ? "run" : "crouch");
         }
@@ -659,7 +662,7 @@
     idleLife(dockCat, dt, dockCat.state === "sit" || dockCat.state === "groom");
   };
   dockCat.el.addEventListener("click", function () {
-    var tip = pick(G.tips); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip);
+    var tip = pick(G.tips); Sfx.sparkle(); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip);
     setTimeout(function () { dockCat.set("sit"); }, 900);
   });
   function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); }
@@ -858,6 +861,10 @@
     });
   }
 
+  nodesEl.addEventListener("pointerover", function (e) {
+    var b = e.target.closest(".node");
+    if (b && !b.contains(e.relatedTarget)) Sfx.hover();
+  });
   nodesEl.addEventListener("click", function (e) {
     var b = e.target.closest(".node");
     if (!b) return;
@@ -1036,6 +1043,7 @@
     if (cp) {
       var pp = C.panels.filter(function (x) { return x.type === "prompts"; })[0];
       copyText(pp.prompts[+cp.dataset.copy].text, cp);
+      Sfx.pop(true);
       sayDock(G.copied);
       return;
     }
@@ -1051,7 +1059,9 @@
     var cb = e.target;
     if (!cb.matches('input[type="checkbox"][data-key]')) return;
     store.set(cb.dataset.key, cb.checked ? "1" : null);
-    Sfx.pop(cb.checked);
+    if (!cb.checked) Sfx.pop(false);
+    else if (openCount()) Sfx.chime();
+    else Sfx.fanfare();
     document.querySelectorAll('input[data-key="' + cb.dataset.key + '"]').forEach(function (o) { o.checked = cb.checked; });
     refreshProgress();
     if (currentPanel === "todo") {
@@ -1249,6 +1259,7 @@
       : "@page { size: A4; margin: 0; }";
     title = document.title;
     document.title = fname;
+    Sfx.paper();
     if (guideOn) sayDock(kind === "pitch" ? G.pitch : G.pdf);
     setTimeout(function () {
       window.print();
@@ -1288,7 +1299,7 @@
   introCat.beforeUpdate = function (dt) {
     if (intro.hidden) { introCat.active = false; return; }
     var r = introCat.el.getBoundingClientRect();
-    lookAt(introCat, r.left + r.width / 2, r.top + 10, dt, true);
+    lookAt(introCat, r.left + r.width / 2, r.top + 10, dt, !briefing && !entered);
     if (!entered) idleLife(introCat, dt, introCat.state === "sit" || introCat.state === "groom");
   };
   function introSide() {
@@ -1322,11 +1333,46 @@
       titleWrap.hidden = true;
       $("introGo").hidden = true;
       $("briefStage").appendChild(introSeat);
-      introCat.set("sit"); introCat.facing = 1;
+      introCat.set("stand"); introCat.facing = 1;
+      seatAt(startX(), 0);
       briefEl.hidden = false;
       requestAnimationFrame(function () { briefEl.classList.add("in"); });
-      later(function () { caption(0); }, dur(600));
+      later(function () { Sfx.thunk(); }, dur(120));
+      later(function () { Sfx.thunk(); }, dur(260));
+      later(stunt, dur(900));
     }, dur(430));
+  }
+  /* place Rumi on the brief stage (px from the centre of the gap, px up) */
+  function startX() {
+    var st = $("briefStage"), lb = st.querySelector(".bblock.l");
+    return lb ? lb.offsetLeft + lb.offsetWidth * .45 - st.clientWidth / 2 : -110;
+  }
+  function seatAt(x, y) { introSeat.style.transform = "translate(" + x.toFixed(1) + "px," + (-y).toFixed(1) + "px) scale(var(--seat-s))"; }
+  /* the stunt: crouch on the left box, leap, land in a split across the gap */
+  function stunt() {
+    if (!briefing) return;
+    introCat.set("crouch");
+    later(function () {
+      if (!briefing) return;
+      Sfx.hop();
+      var t0 = performance.now(), T = reduceMotion.matches ? 1 : 560, x0 = startX();
+      introCat.set("air");
+      (function fly(now) {
+        if (!briefing) return;
+        var u = Math.min(1, (now - t0) / T);
+        var x = x0 * (1 - u), y = 74 * 4 * u * (1 - u);
+        introCat.airVy = u < .5 ? -1 : 1;
+        introCat.tiltT = u < .5 ? -14 : 10;
+        seatAt(x, y);
+        if (u < 1) requestAnimationFrame(fly);
+        else {
+          introCat.set("split"); introCat.squash(.24);
+          Sfx.land(true);
+          later(function () { introCat.shades = true; Sfx.drop(); }, dur(450));
+          later(function () { caption(0); }, dur(1250));
+        }
+      })(t0);
+    }, dur(320));
   }
   function caption(i) {
     if (!briefing) return;
@@ -1338,15 +1384,13 @@
     setTimeout(function () { capsEl.querySelectorAll(".cap.gone").forEach(function (c) { c.remove(); }); }, 500);
     var line = document.createElement("div");
     line.className = "cap";
+    Sfx.blip();
     line.innerHTML = words.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join(" ");
     capsEl.appendChild(line);
     var spans = line.querySelectorAll("span"), step = reduceMotion.matches ? 0 : 230;
     spans.forEach(function (sp, k) { later(function () { sp.classList.add("on"); }, k * step + 20); });
     introCat.talk = Math.max(introCat.talk, (words.length * step) / 1000 + .2);
-    if (i === 0 || i === lines.length - 1) {
-      introCat.set("excited");
-      later(function () { if (briefing) introCat.set("sit"); }, 900);
-    }
+    if (i === 0) introCat.squash(.1);
     later(function () { caption(i + 1); }, words.length * (step || 330) + 520);
   }
   function finishBrief() {

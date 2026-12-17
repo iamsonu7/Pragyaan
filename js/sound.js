@@ -1,7 +1,8 @@
 /* Pragyan 2026 · Sponsorship Board · sounds.
    Everything is made live with Web Audio, so there are no sound files and it
    works offline and from disk. Kept quiet on purpose: a faint "shh" tick for
-   buttons, a soft swoosh when views open, a pop for ticks, a soft paw pat.
+   buttons, swooshes for views, chimes for tasks, little jump and landing
+   sounds for Rumi, and a few one-offs (PDF paper, the intro shades drop).
    Rumi has no voice: her lines are text only. */
 (function () {
   "use strict";
@@ -87,20 +88,93 @@
   }
 
   /* Paw landing: a very soft low thud */
-  function pat() {
+  function pat(vol) {
     if (!ready()) return;
     var t = ctx.currentTime;
     var s = noise(t, .07);
     var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
     var g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(.16, t + .006);
+    g.gain.linearRampToValueAtTime(vol || .16, t + .006);
     g.gain.exponentialRampToValueAtTime(.0005, t + .07);
     s.connect(lp); lp.connect(g); g.connect(master);
   }
 
+
+  /* --- more small effects --- */
+  function tone(t, f0, f1, d, v, type) {
+    var o = ctx.createOscillator(); o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + .006);
+    g.gain.exponentialRampToValueAtTime(.0005, t + d);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + d + .02);
+  }
+  function air(t, d, a, b, v, q) {
+    var s = noise(t, d);
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q || 1.2;
+    bp.frequency.setValueAtTime(a, t);
+    bp.frequency.exponentialRampToValueAtTime(b, t + d);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + d * .3);
+    g.gain.exponentialRampToValueAtTime(.0005, t + d);
+    s.connect(bp); bp.connect(g); g.connect(master);
+  }
+  var lastHover = -10, lastBlip = -10;
+  /* speech bubble pops up */
+  function blip() {
+    if (!ready()) return; var t = ctx.currentTime;
+    if (t - lastBlip < .25) return; lastBlip = t;
+    tone(t, 880, 1320, .07, .05);
+  }
+  /* a jump: a quick rising whoosh */
+  function hop() { if (!ready()) return; air(ctx.currentTime, .18, 700, 2600, .22, 2); }
+  /* landing: soft pat, a bit fuller after a big drop */
+  function land(big) {
+    if (!ready()) return; var t = ctx.currentTime;
+    pat(big ? .2 : .12);
+    if (big) tone(t, 140, 70, .09, .08);
+  }
+  /* hovering a stage box: barely-there tick */
+  function hover() {
+    if (!ready()) return; var t = ctx.currentTime;
+    if (t - lastHover < .12) return; lastHover = t;
+    tone(t, 2400, 2000, .03, .018);
+  }
+  /* task done: two-note chime */
+  function chime() {
+    if (!ready()) return; var t = ctx.currentTime;
+    tone(t, 1046, 1046, .22, .06); tone(t + .09, 1568, 1568, .32, .055);
+  }
+  /* everything done: tiny fanfare */
+  function fanfare() {
+    if (!ready()) return; var t = ctx.currentTime;
+    [523, 659, 784, 1046].forEach(function (f0, i) { tone(t + i * .09, f0, f0, .3, .06, "triangle"); });
+  }
+  /* PDF: a page sliding out */
+  function paper() { if (!ready()) return; var t = ctx.currentTime; air(t, .22, 3000, 1400, .06, .8); air(t + .12, .18, 2600, 1200, .05, .8); }
+  /* she gets excited: little sparkle */
+  function sparkle() {
+    if (!ready()) return; var t = ctx.currentTime;
+    [1760, 2349, 2637].forEach(function (f0, i) { tone(t + i * .06, f0, f0 * 1.02, .14, .045); });
+  }
+  /* the shades drop: deep "deal with it" thump with a riser before it */
+  function drop() {
+    if (!ready()) return; var t = ctx.currentTime;
+    air(t, .35, 400, 3200, .06, 1.5);
+    tone(t + .36, 110, 46, .45, .22);
+    tone(t + .36, 220, 90, .2, .06, "triangle");
+  }
+  /* blocks pop up for the stunt */
+  function thunk() { if (!ready()) return; var t = ctx.currentTime; tone(t, 300, 160, .1, .07); pat(.1); }
+
   window.Sfx = {
-    tick: tick, swoosh: swoosh, pop: pop, pat: pat,
+    tick: tick, swoosh: swoosh, pop: pop, pat: pat, blip: blip, hop: hop, land: land, hover: hover,
+    chime: chime, fanfare: fanfare, paper: paper, sparkle: sparkle, drop: drop, thunk: thunk,
     get on() { return on; },
     set: function (v) {
       on = !!v;
