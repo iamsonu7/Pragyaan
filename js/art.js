@@ -1,4 +1,4 @@
-/* Pragyan 2026 · Sponsorship Board · drawn illustrations, icons and the mascot.
+/* Pragyan 2026 · Sponsorship Board · drawn illustrations (PDF covers) and icons.
    All hand-made SVG, so the board works offline. */
 (function () {
   "use strict";
@@ -101,34 +101,5 @@
       '<path d="M0 186 H720" stroke="#d5d3fb" stroke-width="1" stroke-dasharray="14 10"/>' +
     "</svg>";
 
-  /* Munim, the deal manager. Suit, round glasses, clipboard, a serious brow. */
-  var mascot =
-    '<svg class="m-svg" viewBox="0 0 64 90" aria-hidden="true">' +
-      '<ellipse class="m-shadow" cx="32" cy="86.5" rx="15" ry="3" fill="rgba(30,34,80,.16)"/>' +
-      '<g class="m-all">' +
-        '<g class="m-leg m-leg-l"><rect x="23.5" y="58" width="7" height="22" rx="3" fill="#262c55"/><path d="M20.5 79.5h10.5v4H20a2 2 0 0 1 .5-4z" fill="#15172a"/></g>' +
-        '<g class="m-leg m-leg-r"><rect x="33.5" y="58" width="7" height="22" rx="3" fill="#262c55"/><path d="M33 79.5h10.5a2 2 0 0 1 .5 4H33z" fill="#15172a"/></g>' +
-        '<g class="m-arm m-arm-l"><rect x="15" y="38" width="6.5" height="17" rx="3.2" fill="#323b86"/><circle cx="18.3" cy="55.5" r="3" fill="#f1c39b"/>' +
-          '<g class="m-board"><rect x="9" y="47" width="11" height="14" rx="1.6" fill="#ffffff" stroke="#c9cde4" stroke-width="1"/><rect x="12" y="45.6" width="5" height="2.6" rx="1" fill="#f2a516"/><path d="M11.5 52h6M11.5 55h6M11.5 58h4" stroke="#9aa0c8" stroke-width=".9"/></g></g>' +
-        '<path d="M17.5 43 q0-7 7-8 h15 q7 1 7 8 v18 h-29z" fill="#3a44a0"/>' +
-        '<path d="M26.5 34.5 h11 l-5.5 11z" fill="#ffffff"/>' +
-        '<path d="M31 37 h2 l1.6 3 -1.6 11 h-2 l-1.6-11z" fill="#f2a516"/>' +
-        '<path d="M26.5 34.5 l5.5 11 -7.2-2.6z" fill="#2b3482"/><path d="M37.5 34.5 l-5.5 11 7.2-2.6z" fill="#2b3482"/>' +
-        '<path d="M40 44 l4 0 -1 2.4z" fill="#ffffff"/>' +
-        '<g class="m-arm m-arm-r"><rect x="42.5" y="38" width="6.5" height="17" rx="3.2" fill="#323b86"/><circle cx="45.8" cy="55.5" r="3" fill="#f1c39b"/></g>' +
-        '<rect x="29" y="29" width="6" height="7" rx="2" fill="#e8b48b"/>' +
-        '<g class="m-head">' +
-          '<circle cx="18.5" cy="21" r="3" fill="#eab48c"/><circle cx="45.5" cy="21" r="3" fill="#eab48c"/>' +
-          '<circle cx="32" cy="19.5" r="14" fill="#f3c9a1"/>' +
-          '<path d="M17.6 18 q0-13.5 14.4-13.5 q14.2 0 14.4 12.6 q-3.4-5.2-9-5.6 q-2.2 3-9.4 3.4 q-6.6.4-10.4 3.1z" fill="#232637"/>' +
-          '<path class="m-brow" d="M22.2 14.6 l6.6 -.9 M35.2 13.7 l6.6 .9" stroke="#232637" stroke-width="1.7" stroke-linecap="round"/>' +
-          '<g class="m-eyes" fill="#1b1e2e"><circle cx="26" cy="20.6" r="1.45"/><circle cx="38" cy="20.6" r="1.45"/></g>' +
-          '<g stroke="#1b1e2e" stroke-width="1.5" fill="rgba(255,255,255,.28)"><circle cx="26" cy="20.5" r="4.7"/><circle cx="38" cy="20.5" r="4.7"/><path d="M30.7 20.2h2.6" fill="none"/></g>' +
-          '<path class="m-mouth" d="M28.6 27.2 q3.4 2.2 6.8 0" stroke="#8a4b3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-          '<circle cx="23" cy="25.6" r="1.6" fill="#f2a08a" opacity=".45"/><circle cx="41" cy="25.6" r="1.6" fill="#f2a08a" opacity=".45"/>' +
-        "</g>" +
-      "</g>" +
-    "</svg>";
-
-  window.ART = { icons: icons, nodeIcon: nodeIcon, panelIcon: panelIcon, skyline: skyline, mascot: mascot };
+  window.ART = { icons: icons, nodeIcon: nodeIcon, panelIcon: panelIcon, skyline: skyline };
 })();

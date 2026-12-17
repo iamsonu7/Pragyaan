@@ -18,12 +18,13 @@ window.CONTENT = {
   meta: {
     title: "Pragyan 2026",
     board: "Sponsorship Board",
+    room: "Pragyan command room",
     version: "Leader's Board · v1",
     goal: "Count rupees closed, not emails sent.",
     leader: "Sonu",
     /* Countdown target. The brief only says "first week of February 2027". */
-    festDate: "2027-02-01T10:00:00+05:30",
-    festDateNote: "1 Feb 2027 assumed [VERIFY exact date]",
+    festDate: "2027-02-02T10:00:00+05:30",
+    festDateNote: "2 Feb 2027, 10:00 IST",
     stats: [
       { value: "5,000", label: "footfall last fest" },
       { value: "1,600+", label: "students on campus" },
@@ -1156,63 +1157,58 @@ about a minute. Export as PDF with the contact number on every page.`
      {days} = days to the fest, {left} = open to-do tasks.
      --------------------------------------------------------------- */
   guide: {
-    name: "Munim",
-    role: "your deal manager",
-    greeting: [
-      "Good to see you, boss. {days} days to Pragyan. Shall we start at Stage 1?",
-      "Morning, boss. {left} tasks open and {days} days on the clock. I'll walk you through.",
-      "Welcome back. Remember the rule this year: rupees closed, not emails sent."
-    ],
+    name: "Rumi",
+    intro: "should we go? i'm getting bored.",
+    introGo: "yay! let's go",
+    landing: ["okay, stage 1 first.", "hi! start here?", "stage 1. come."],
     nodes: {
-      s1: "Stage 1 is homework: past sponsors, reach, crowd map. The inventory list is still open, boss.",
-      s2: "Design sets the prices. Anchor at 1.5–2× the range, and remove an item instead of cutting the price.",
-      "A-pro": "Big brands. Monster wants a call in early January, and ICICI needs a different budget this time.",
-      "A-out": "Warm intro first, deck within a day. Store managers only give you the right name.",
-      "B-pro": "Startups and local brands: BEC, I2EDC and IIM Jammu incubators, JKEDI, Unstop, Internshala.",
-      "B-out": "Message the founder directly. Name the signal, give one idea, send the deck after they reply.",
-      "C-pro": "Vendors. Lock in the sandwich and burger vendor first, then restart the referral chain.",
-      "C-out": "Go in person in the evening, with a printed one-pager and fixed prices.",
-      s5: "Closing: a price floor per category, and every yes in writing the same day. Floors aren't set yet.",
-      s6: "Fulfilment: one checklist per sponsor, shared with the brand. Scube and Polymer never again.",
-      s7: "Recap within a week, plus an early-renewal offer. Renewals are the real money.",
-      warm: "Warm sources feed all three roads. Professors first: finish every visit in one week.",
-      side: "Every view is a deck number. Log the week's reach every Sunday."
+      s1: "homework first. inventory's still open.",
+      s2: "prices live here. anchor high.",
+      "A-pro": "big brands. monster in january!",
+      "A-out": "warm intro, then deck. same day.",
+      "B-pro": "startups. incubators are gold.",
+      "B-out": "dm the founder. keep it short.",
+      "C-pro": "vendors! sandwich lady first.",
+      "C-out": "go in the evening. owners are in.",
+      s5: "no price floors yet. hmm.",
+      s6: "one checklist per sponsor.",
+      s7: "recap fast. renewals = real money.",
+      warm: "professors first. one week.",
+      side: "post daily. log reach on sundays."
     },
     panels: {
-      tactics: "Tactics. Rule one: state the price, then stop talking.",
-      prompts: "Research prompts. Verify every name and link they give you.",
-      sheet: "The sheet links are still placeholders. Add the real ones when they're ready.",
-      contacts: "Contacts will live in the sheet. Nothing is linked yet.",
-      todo: "{left} tasks open. The highlighted one comes first.",
-      downloads: "Pick a file, then choose Save as PDF. Your watermark goes on everything except the pitch.",
-      vocab: "Rights holder means us. We own the event and sell its rights.",
-      rules: "After the sports fest, vendor rules matter most. Full payment before setup.",
-      team: "No names yet. Volunteers are beginners: give them scripts and a fixed daily target.",
-      parking: "Gray-area ideas. Ask before finalising the 'special place' idea."
+      tactics: "say the price. then shush.",
+      prompts: "check every link, ok?",
+      sheet: "links aren't real yet.",
+      contacts: "empty for now.",
+      todo: "{left} left. top one first.",
+      downloads: "save as pdf. i'll stamp it.",
+      vocab: "fancy words. you got this.",
+      rules: "pay first, then setup.",
+      team: "no names yet.",
+      parking: "ideas on hold."
     },
     tips: [
-      "An instant yes means you priced too low.",
-      "Trade, never give. Every concession gets something back.",
-      "'Not right now' means 'ask me later'. Log the month they name.",
-      "No reply usually means the wrong person. Find the named decision-maker.",
-      "Never give a discount and an extra together.",
-      "Swap 'one of its kind' for one hard number.",
-      "Follow up after 3 days, then after a week, then mark it cold.",
-      "Ask a vendor for 3 names right after they sign, when they're happiest.",
-      "Send the automated 400 as background. The 30 signal targets get real effort.",
-      "Prepare the other side's win first: what makes them look good to their boss?"
+      "instant yes = too cheap.",
+      "trade, don't give.",
+      "'not now' = later. note the month.",
+      "no reply? wrong person.",
+      "discount or extra. never both.",
+      "one hard number > big claims.",
+      "follow up in 3 days."
     ],
-    empty: [
-      "Nothing here, boss. The boxes are where the money is.",
-      "Empty road. Click any stage and I'll open it for you.",
-      "I'll wait here. Stage 1 is a good place to start."
-    ],
-    taskDone: ["Done. {left} to go.", "Ticked. {left} left, boss.", "Good. One step closer to rupees closed."],
-    allDone: "Every task ticked. Time to count the rupees.",
-    taskUndone: "Unticked. It's back on the list.",
-    pdf: "Opening the print window. Choose Save as PDF.",
-    pitch: "No watermark on the pitch. Put the real phone number in before you send it.",
-    back: "Back on the map. Where next?"
+    arrive: ["here?", "comfy.", "mrrp.", "now what?", "nice spot."],
+    opening: ["got it!", "opening!", "on it."],
+    nudge: ["psst. this one's waiting.", "this one has to-dos.", "look here?"],
+    wake: "huh? i'm up.",
+    taskDone: ["nice. {left} to go.", "done! {left} left.", "ooh, progress."],
+    allDone: "all done?! treats please.",
+    taskUndone: "back on the list.",
+    copied: "copied!",
+    placeholder: "fake link. add the real one.",
+    pdf: "save as pdf. stamped it.",
+    pitch: "no watermark on this one.",
+    back: "back to the map."
   },
 
   /* ---------------------------------------------------------------

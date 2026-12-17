@@ -9,7 +9,7 @@
   /* ---------------------------------------------------------------
      MAP LAYOUT (logical units; the map is scaled to the card width)
      --------------------------------------------------------------- */
-  var W = 1576, H = 1000;
+  var W = 1576, H = 1000, FLOOR_Y = 978;
   var BW = 168, BH = 124;
   var ROW = { A: 200, B: 440, C: 680 };
   var X = { s1: 32, s2: 244, pro: 492, out: 704, s5: 952, s6: 1164, s7: 1376 };
@@ -172,21 +172,22 @@
   var panel = $("panel"), panelInner = $("panelInner");
   var festDate = new Date(C.meta.festDate);
 
-  $("brandTitle").textContent = C.meta.title;
-  $("brandSub").textContent = C.meta.version;
+  $("brandTitle").textContent = C.meta.room;
+  $("brandSub").textContent = C.meta.title + " · " + C.meta.version;
   $("goal").textContent = C.meta.goal;
   $("ownerMark").textContent = C.meta.owner.label;
   $("ownerMark").href = C.meta.owner.href;
-  $("heroArt").innerHTML = ART.skyline;
-  $("heroKicker").textContent = C.meta.title + " · " + C.meta.board;
+  $("tbKicker").textContent = C.meta.title + " · " + C.meta.board;
   (function () {
     var h = new Date().getHours();
     var part = h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-    $("heroTitle").textContent = part + ", " + (C.meta.leader || "boss") + ".";
+    $("tbTitle").textContent = part + ", " + (C.meta.leader || "boss") + ".";
   })();
-  $("heroSub").textContent = C.meta.goal;
-  $("heroNote").innerHTML = fmt("Countdown to " + C.meta.festDateNote);
-  $("mapHint").textContent = "Click a stage and " + C.guide.name + " opens it. Click anywhere else and he walks over.";
+  $("tbStats").innerHTML = C.meta.stats.map(function (st) {
+    return '<span class="chipstat"><b>' + esc(st.value) + "</b> " + esc(st.label) + "</span>";
+  }).join("");
+  $("tbNote").innerHTML = "to " + fmt(C.meta.festDateNote);
+  $("mapHint").textContent = "Click anywhere and " + C.guide.name + " goes there. Click a stage and she opens it.";
 
   $("legend").innerHTML = ["A", "B", "C"].map(function (k) {
     return '<span style="--c:' + ROAD_VAR[k] + '"><i></i>' + esc(C.roads[k].name) + "</span>";
@@ -204,9 +205,9 @@
     var ms = Math.max(0, festDate - Date.now());
     var v = { days: Math.floor(ms / 864e5), hours: Math.floor(ms / 36e5) % 24, min: Math.floor(ms / 6e4) % 60, sec: Math.floor(ms / 1e3) % 60 };
     Object.keys(v).forEach(function (u) {
-      var s = u === "days" ? String(v[u]) : String(v[u]).padStart(2, "0");
-      if (cdNums[u].textContent !== s) {
-        cdNums[u].textContent = s;
+      var t = u === "days" ? String(v[u]) : String(v[u]).padStart(2, "0");
+      if (cdNums[u].textContent !== t) {
+        cdNums[u].textContent = t;
         if (!reduceMotion.matches) { cdNums[u].classList.remove("flip"); void cdNums[u].offsetWidth; cdNums[u].classList.add("flip"); }
       }
     });
@@ -214,25 +215,16 @@
   tick();
   setInterval(tick, 1000);
 
-  /* Tiles: overall progress, next up, the numbers */
-  function renderTiles() {
+  /* Top bar: progress and next up */
+  function renderTop() {
     var p = progress();
     var next = TASKS.filter(function (t) { return !isDone(t); })[0];
     var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-    $("tiles").innerHTML =
-      '<div class="tile tile-progress">' +
-        '<div class="tile-ring">' + ringSVG(p, 64, 6) + "</div>" +
-        '<div><div class="tile-label">Overall progress</div><div class="tile-big">' + pct + '%</div>' +
-        '<div class="tile-sub">' + p.done + " of " + p.total + " tasks done</div></div></div>" +
-      '<button class="tile tile-next" data-open-panel="todo">' +
-        '<div class="tile-label">' + ART.icons.spark + " Next up</div>" +
-        '<div class="tile-next-text">' + (next ? fmt(plain(next.text).replace(/ Ask them, in short:$/, "")) : "Everything is ticked. Count the rupees.") + "</div>" +
-        '<div class="tile-sub">Open To-do →</div></button>' +
-      '<div class="tile tile-stats">' + C.meta.stats.map(function (s, i) {
-        return '<div class="stat" style="--i:' + i + '"><div class="stat-num">' + esc(s.value) + '</div><div class="stat-lab">' + esc(s.label) + "</div></div>";
-      }).join("") + "</div>";
+    $("tbProgress").innerHTML = '<div class="tb-ring">' + ringSVG(p, 58, 6) + '</div><div><div class="tb-label">Progress</div><div class="tb-big">' + pct + '%</div><div class="tb-sub">' + p.done + " of " + p.total + " tasks</div></div>";
+    $("tbNext").innerHTML = '<div class="tb-label">' + ART.icons.spark + ' Next up</div><div class="tb-next-text">' +
+      (next ? fmt(plain(next.text).replace(/ Ask them, in short:$/, "")) : "Everything is ticked.") + '</div><div class="tb-sub">Open To-do →</div>';
   }
-  renderTiles();
+  renderTop();
 
   /* Sidebar */
   var tools = $("tools");
@@ -281,19 +273,22 @@
       "</button>";
   }
   nodesEl.innerHTML = LAYOUT.map(nodeHTML).join("");
+  var floorEl = $("floor");
+  floorEl.style.top = FLOOR_Y + "px";
+  floorEl.style.width = W + "px";
 
   function refreshProgress() {
     nodesEl.querySelectorAll("[data-ring]").forEach(function (el) { el.innerHTML = ringSVG(progress(el.dataset.ring), 34, 3); });
     var dr = detail.querySelector("[data-detail-ring]");
     if (dr) dr.innerHTML = ringSVG(progress(dr.dataset.detailRing), 52, 5);
-    renderTiles();
+    renderTop();
     var el = tools.querySelector("[data-todo-count]");
     var left = openCount();
     if (el) el.textContent = left ? String(left) : "";
   }
   refreshProgress();
 
-  /* Fit the map to the card width */
+  /* Fit the map to the card width; on a phone it scrolls sideways */
   var scale = 1;
   function fit() {
     var aw = mapScroll.clientWidth - 24;
@@ -302,7 +297,7 @@
     map.style.transform = "scale(" + scale + ")";
     viewport.style.width = Math.round(W * scale) + "px";
     viewport.style.height = Math.round(H * scale) + "px";
-    if (guide) guide.place();
+    if (walker) walker.place();
   }
 
   /* Road draw-in on first load */
@@ -346,191 +341,354 @@
   }
 
   /* ---------------------------------------------------------------
-     THE GUIDE (mascot)
+     RUMI (the kitten guide)
+     Platforms are the tops of the stage boxes and the floor. She walks on
+     them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
-  function fill(s) { return String(s).replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
+  var KK = window.Rumi.K;
+  function fill(str) { return String(str).replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
+  var guideOn = store.get("pragyan.guide") !== "0";
+  var mouse = { x: -1e4, y: -1e4 };
+  document.addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
 
-  function makeBubble(el) {
-    var nameEl = el.querySelector(".b-name"), textEl = el.querySelector(".b-text");
-    nameEl.textContent = G.name + " · " + G.role;
+  function Bubble(host) {
+    var el = document.createElement("div");
+    el.className = "bubble";
+    el.hidden = true;
+    host.appendChild(el);
     var typer = null, hider = null;
     return {
-      say: function (text, after) {
+      el: el,
+      say: function (text, ms) {
         clearInterval(typer); clearTimeout(hider);
+        text = fill(text);
         el.hidden = false;
         el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
-        text = fill(text);
-        if (reduceMotion.matches) { textEl.textContent = text; }
+        if (reduceMotion.matches) el.textContent = text;
         else {
-          var i = 0;
-          textEl.textContent = "";
-          typer = setInterval(function () {
-            i += 2;
-            textEl.textContent = text.slice(0, i);
-            if (i >= text.length) clearInterval(typer);
-          }, 22);
+          var i = 0; el.textContent = "";
+          typer = setInterval(function () { i++; el.textContent = text.slice(0, i); if (i >= text.length) clearInterval(typer); }, 28);
         }
-        hider = setTimeout(function () { el.classList.remove("in"); setTimeout(function () { el.hidden = true; }, 220); }, Math.max(4200, text.length * 70));
-        if (after) after(el);
+        hider = setTimeout(function () { el.classList.remove("in"); setTimeout(function () { el.hidden = true; }, 240); }, ms || Math.max(2600, text.length * 85));
       },
-      hide: function () { clearInterval(typer); clearTimeout(hider); el.hidden = true; }
+      hide: function () { clearInterval(typer); clearTimeout(hider); el.classList.remove("in"); el.hidden = true; }
     };
   }
 
-  var guide = null;
-  var guideOn = store.get("pragyan.guide") !== "0";
+  /* Look toward the cursor; turn around if it stays behind her while she sits */
+  function lookAt(cat, sx, sy, dt, canTurn) {
+    var dx = mouse.x - sx, dy = mouse.y - sy;
+    var far = Math.hypot(dx, dy) > 900;
+    cat.look.x = far ? 0 : Math.max(-1, Math.min(1, dx * cat.facing / 160));
+    cat.look.y = far ? 0 : Math.max(-1, Math.min(1, dy / 160));
+    if (canTurn && !far && Math.abs(dx) > 70 && Math.sign(dx) !== cat.facing) {
+      cat._turnT = (cat._turnT || 0) + dt;
+      if (cat._turnT > .9) { cat.facing = Math.sign(dx); cat._turnT = 0; }
+    } else cat._turnT = 0;
+  }
 
-  function Guide() {
-    var el = document.createElement("div");
-    el.className = "guide";
-    el.innerHTML = '<div class="bubble" hidden><div class="b-name"></div><div class="b-text"></div></div>' +
-      '<button class="guide-body" aria-label="' + esc(G.name) + ', ask for a tip">' + ART.mascot + "</button>";
-    viewport.appendChild(el);
-    var bubbleEl = el.querySelector(".bubble");
-    var bubble = makeBubble(bubbleEl);
-    var self = this;
-    var pos = { x: X.s1 + 60, y: ROW.C + 150 };
-    var moving = null;
-    this.el = el;
-    this.busy = false;
-    this.lastSay = 0;
-    this.tourIndex = 0;
-
-    function flipBubble() {
-      var vr = mapScroll.getBoundingClientRect();
-      var gx = pos.x * scale;
-      bubbleEl.classList.toggle("left", gx - mapScroll.scrollLeft > vr.width - 290);
+  /* Small idle life: groom, yawn, glance around */
+  function idleLife(cat, dt, sitting) {
+    cat._idle = (cat._idle || 0) + dt;
+    if (!sitting) return;
+    if (cat._act) {
+      cat._act.t -= dt;
+      if (cat._act.t <= 0) { if (cat.state === "groom") cat.set("sit"); cat.expr = null; cat._act = null; }
+      return;
     }
+    cat._next = cat._next == null ? 6 + Math.random() * 5 : cat._next - dt;
+    if (cat._next <= 0) {
+      cat._next = 7 + Math.random() * 7;
+      var r = Math.random();
+      if (r < .45) { cat.set("groom"); cat._act = { t: 2.4 }; }
+      else if (r < .7) { cat.say(); cat.talk = .7; cat.expr = "closed"; cat._act = { t: .7 }; }
+      else { cat.squash(.06); cat._act = { t: .4 }; }
+    }
+  }
 
-    this.place = function () {
-      el.style.transform = "translate(" + (pos.x * scale - 26).toFixed(1) + "px," + (pos.y * scale - 74).toFixed(1) + "px)";
-    };
-    this.pos = function () { return { x: pos.x, y: pos.y }; };
-
-    this.say = function (text) {
-      self.lastSay = Date.now();
-      flipBubble();
-      bubble.say(text);
-      el.classList.add("talking");
-      clearTimeout(self._tk);
-      self._tk = setTimeout(function () { el.classList.remove("talking"); }, Math.min(2600, text.length * 40));
-    };
-    this.hush = function () { bubble.hide(); };
-
-    this.goTo = function (x, y, run) {
-      if (moving) cancelAnimationFrame(moving.raf);
-      x = Math.max(20, Math.min(W - 20, x));
-      y = Math.max(90, Math.min(H - 4, y));
-      return new Promise(function (resolve) {
-        var dx = x - pos.x, dy = y - pos.y, dist = Math.hypot(dx, dy);
-        if (dist < 2 || reduceMotion.matches) { pos.x = x; pos.y = y; self.place(); resolve(); return; }
-        var speed = (run ? 1500 : 240) / Math.max(scale, 0.5); // logical units per second
-        var t = dist / speed;
-        if (run) t = Math.min(t, 0.75);
-        var sx = pos.x, sy = pos.y, start = performance.now();
-        el.classList.toggle("facing-left", dx < 0);
-        el.classList.add(run ? "running" : "walking");
-        moving = { raf: 0 };
-        function step(now) {
-          var k = Math.min(1, (now - start) / (t * 1000));
-          var e = run ? 1 - Math.pow(1 - k, 2) : k;
-          pos.x = sx + dx * e; pos.y = sy + dy * e;
-          self.place();
-          if (k < 1) { moving.raf = requestAnimationFrame(step); }
-          else { moving = null; el.classList.remove("walking", "running"); resolve(); }
+  /* --- platforms and jump routes --- */
+  var PLAT = LAYOUT.map(function (l) {
+    var w = l.w || BW, h = l.h || BH;
+    return { id: l.id, x1: l.x + 10, x2: l.x + w - 10, y: l.y, bottom: l.y + h, bx1: l.x, bx2: l.x + w };
+  });
+  PLAT.push({ id: "floor", x1: 14, x2: W - 14, y: FLOOR_Y, bottom: 1e9, bx1: 0, bx2: W });
+  function plat(id) { return PLAT.filter(function (p) { return p.id === id; })[0]; }
+  /* A jump is a parabola. Keep only jumps whose whole arc misses every box. */
+  function arcH(y0, y1) {
+    var apex = y1 < y0 - 8 ? y1 - 30 : y1 > y0 + 8 ? y0 - 20 : y0 - 32;
+    return (y0 + y1) / 2 - apex;
+  }
+  function arcClear(P, Q, tx, lx) {
+    var y0 = P.y, y1 = Q.y, h = arcH(y0, y1);
+    for (var k = 1; k < 20; k++) {
+      var u = k / 20, x = tx + (lx - tx) * u, y = y0 + (y1 - y0) * u - h * 4 * u * (1 - u);
+      for (var n = 0; n < PLAT.length; n++) {
+        var R = PLAT[n];
+        if (R.id === "floor") continue;
+        var top = (R === P || R === Q) ? R.y + 6 : R.y;
+        if (x + 14 > R.bx1 && x - 14 < R.bx2 && y > top && y - 26 < R.bottom) return false;
+      }
+    }
+    return true;
+  }
+  var EDGES = [];
+  PLAT.forEach(function (P) {
+    PLAT.forEach(function (Q) {
+      if (P === Q) return;
+      var dy = Q.y - P.y;
+      if (dy < -262 || dy > 640) return;
+      var maxH = Math.abs(dy) < 8 ? 150 : dy < 0 ? 170 : 300;
+      [1, -1].forEach(function (dir) {
+        var best = null;
+        for (var tx = P.x1; tx <= P.x2 + .1; tx += Math.max(6, (P.x2 - P.x1) / 60)) {
+          for (var lx = Q.x1; lx <= Q.x2 + .1; lx += Math.max(6, (Q.x2 - Q.x1) / 60)) {
+            var d = (lx - tx) * dir;
+            if (d < 14 || d > maxH) continue;
+            /* a level hop must cross a real gap; a drop must leave its own box */
+            if (Math.abs(dy) < 8 && !(dir > 0 ? Q.bx1 >= P.bx2 : Q.bx2 <= P.bx1)) continue;
+            if (dy > 8 && !(dir > 0 ? lx > P.bx2 + 8 : lx < P.bx1 - 8)) continue;
+            var cost = d + (dy > 0 ? Math.abs(lx - (dir > 0 ? P.bx2 + 30 : P.bx1 - 30)) * .3 : 0);
+            if (best && cost >= best.cost) continue;
+            if (!arcClear(P, Q, tx, lx)) continue;
+            best = { cost: cost, tx: tx, lx: lx };
+          }
         }
-        moving.raf = requestAnimationFrame(step);
+        if (best) EDGES.push({ from: P.id, to: Q.id, tx: best.tx, lx: best.lx, y0: P.y, y1: Q.y });
       });
-    };
-    this.moving = function () { return !!moving; };
+    });
+  });
 
-    this.tap = function (btn) {
-      if (reduceMotion.matches) return Promise.resolve();
-      el.classList.add("tapping");
-      return wait(170).then(function () {
-        btn.classList.add("tapped");
-        return wait(170);
-      }).then(function () {
-        el.classList.remove("tapping");
-        setTimeout(function () { btn.classList.remove("tapped"); }, 300);
+  function route(fromId, fromX, toId, toX) {
+    if (fromId === toId) return [];
+    var best = null, dist = {}, open = [{ pid: fromId, x: fromX, cost: 0, path: [] }];
+    while (open.length) {
+      open.sort(function (a, b) { return a.cost - b.cost; });
+      var n = open.shift();
+      if (best && n.cost >= best.cost) break;
+      if (n.pid === toId) {
+        var total = n.cost + Math.abs(n.x - toX);
+        if (!best || total < best.cost) best = { cost: total, path: n.path };
+        continue;
+      }
+      EDGES.forEach(function (e, i) {
+        if (e.from !== n.pid) return;
+        var c2 = n.cost + Math.abs(n.x - e.tx) + 90 + Math.abs(e.y1 - e.y0) * .3;
+        if (dist[i] == null || c2 < dist[i]) { dist[i] = c2; open.push({ pid: e.to, x: e.lx, cost: c2, path: n.path.concat([e]) }); }
       });
-    };
-    this.hop = function () {
-      el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
-    };
+    }
+    return best ? best.path : null;
+  }
 
-    el.querySelector(".guide-body").addEventListener("click", function (e) {
+  function surfaceAt(px, py) {
+    var c = PLAT.filter(function (p) { return px >= p.bx1 - 4 && px <= p.bx2 + 4 && p.y >= py - 46; });
+    c.sort(function (a, b) { return a.y - b.y; });
+    var P = c[0];
+    if (!P) {
+      var bestD = 1e9;
+      PLAT.forEach(function (p) {
+        var cx = Math.max(p.x1, Math.min(p.x2, px)), d = Math.hypot(cx - px, p.y - py);
+        if (d < bestD) { bestD = d; P = p; }
+      });
+    }
+    return { pid: P.id, x: Math.max(P.x1, Math.min(P.x2, px)) };
+  }
+
+  var SPEED = { walk: 48, trot: 110, run: 290 }; // screen px per second
+
+  function Walker() {
+    var w = this;
+    w.wrap = document.createElement("div");
+    w.wrap.className = "rumi-wrap";
+    w.cat = window.Rumi.create({ state: "stand" });
+    w.wrap.appendChild(w.cat.el);
+    w.bubble = Bubble(w.wrap);
+    viewport.appendChild(w.wrap);
+    w.x = -40; w.y = FLOOR_Y; w.pid = "floor";
+    w.plan = []; w.act = null; w.v = 0; w.onArrive = null; w.pending = null; w.mode = "trot";
+    w.calm = 0; w.nudges = 0; w.sleeping = false; w.nudgeIdx = 0; w.started = false;
+    w.cat.el.addEventListener("click", function (e) {
       e.stopPropagation();
       touch();
-      self.hop();
-      self.say(pick(G.tips));
+      w.wake();
+      if (w.act) return;
+      w.cat.set("excited");
+      w.cat.say();
+      w.bubble.say(pick(G.tips));
+      setTimeout(function () { if (!w.act && w.cat.state === "excited") w.cat.set("sit"); }, 900);
     });
-    this.place();
+    w.cat.beforeUpdate = function (dt) { w.update(dt); };
   }
+  Walker.prototype.place = function () {
+    this.wrap.style.transform = "translate(" + (this.x * scale - 34 * KK).toFixed(1) + "px," + (this.y * scale - 46 * KK).toFixed(1) + "px)";
+    var vw = viewport.clientWidth, px = this.x * scale;
+    this.bubble.el.classList.toggle("edge-l", px < 90);
+    this.bubble.el.classList.toggle("edge-r", px > vw - 90);
+  };
+  Walker.prototype.say = function (t) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); };
+  Walker.prototype.wake = function () {
+    this.calm = 0; this.nudges = 0;
+    if (this.sleeping) { this.sleeping = false; this.cat.set("sit"); this.cat.squash(.12); this.say(G.wake); }
+  };
+  Walker.prototype.goTo = function (pid, x, mode, onArrive) {
+    var w = this;
+    w.wake();
+    if (w.act && w.act.type === "jump") { w.pending = [pid, x, mode, onArrive]; return; }
+    w.mode = mode || "run";
+    w.onArrive = onArrive || null;
+    w.act = null;
+    if (reduceMotion.matches) {
+      var P = plat(pid); w.pid = pid; w.x = x; w.y = P.y; w.plan = []; w.place();
+      return;
+    }
+    var path = route(w.pid, w.x, pid, x);
+    if (!path) { var cp = plat(w.pid); path = []; x = Math.max(cp.x1, Math.min(cp.x2, x)); pid = w.pid; }
+    var plan = [];
+    path.forEach(function (e) { plan.push({ type: "walk", x: e.tx }); plan.push({ type: "jump", e: e }); });
+    plan.push({ type: "walk", x: x });
+    w.plan = plan;
+  };
+  Walker.prototype.update = function (dt) {
+    var w = this, cat = w.cat;
+    if (!w.act && w.plan.length) {
+      w.act = w.plan.shift(); w.act.t = 0; w.act.phase = "prep";
+    }
+    var a = w.act;
+    if (a && a.type === "walk") {
+      var dist = a.x - w.x, ad = Math.abs(dist);
+      var nj = w.plan[0], flows = nj && nj.type === "jump" && nj.e.y1 >= nj.e.y0 - 8;
+      if (ad < .6 || (flows && ad < w.v * dt)) { w.x = a.x; w.act = null; if (!flows) w.v = 0; }
+      else {
+        var vmax = SPEED[w.mode] / scale;
+        var vDes = flows ? vmax : Math.min(vmax, ad * 4.5 + 10 / scale);
+        w.v += (vDes - w.v) * (1 - Math.exp(-7 * dt));
+        w.x += Math.sign(dist) * Math.min(w.v * dt, ad);
+        cat.facing = Math.sign(dist);
+        cat.speed = w.v * scale / KK;
+        cat.set(w.v * scale > 100 ? "run" : "walk");
+      }
+    } else if (a && a.type === "jump") {
+      var e = a.e;
+      a.t += dt;
+      if (a.phase === "prep") {
+        cat.set("crouch"); cat.speed = 0;
+        cat.facing = Math.sign(e.lx - e.tx) || cat.facing;
+        var flow = w.v * scale > 120 && e.y1 >= e.y0 - 8;
+        if (!flow) w.v = 0;
+        if (flow || a.t > (w.mode === "run" ? .1 : .2)) {
+          a.phase = "air"; a.t = 0;
+          a.x0 = w.x; a.y0 = w.y; a.x1 = e.lx; a.y1 = e.y1;
+          var dpx = Math.hypot(a.x1 - a.x0, a.y1 - a.y0) * scale;
+          a.T = Math.max(.34, Math.min(.72, .26 + dpx / 820));
+          a.h = arcH(a.y0, a.y1);
+          cat.squash(-.14);
+        }
+      } else if (a.phase === "air") {
+        var u = Math.min(1, a.t / a.T);
+        var nx = a.x0 + (a.x1 - a.x0) * u;
+        var ny = a.y0 + (a.y1 - a.y0) * u - a.h * 4 * u * (1 - u);
+        var vy = (a.y1 - a.y0) / a.T - a.h * 4 * (1 - 2 * u) / a.T, vx = (a.x1 - a.x0) / a.T;
+        w.x = nx; w.y = ny;
+        cat.set("air"); cat.airVy = vy;
+        cat.tiltT = Math.max(-32, Math.min(32, Math.atan2(vy, Math.abs(vx) + 1) * 180 / Math.PI * .55));
+        cat.shadow = .15;
+        if (u >= 1) {
+          w.x = a.x1; w.y = a.y1; w.pid = e.to;
+          cat.squash(.22); cat.shadow = 1;
+          a.phase = "land"; a.t = 0;
+          cat.set(e.y1 >= e.y0 - 8 && w.plan.length && w.v * scale > 120 ? "run" : "crouch");
+        }
+      } else if (a.phase === "land") {
+        if (a.t > (e.y1 >= e.y0 - 8 && w.plan.length ? .06 : .13)) {
+          w.act = null;
+          if (w.pending) { var pd = w.pending; w.pending = null; w.goTo(pd[0], pd[1], pd[2], pd[3]); }
+        }
+      }
+    } else {
+      /* arrived and idle */
+      if (w.onArrive) { var cb = w.onArrive; w.onArrive = null; cb(); }
+      else if (cat.state === "walk" || cat.state === "run" || cat.state === "crouch") { cat.set("stand"); w.standT = 0; }
+      if (cat.state === "stand") { w.standT = (w.standT || 0) + dt; if (w.standT > .55) cat.set("sit"); }
+      idleLife(cat, dt, cat.state === "sit" || cat.state === "groom");
+      w.behave(dt);
+    }
+    w.place();
+    var vr = viewport.getBoundingClientRect();
+    lookAt(cat, vr.left + w.x * scale + cat.facing * 9, vr.top + w.y * scale - 24, dt, !w.act && (cat.state === "sit" || cat.state === "stand"));
+  };
+  /* When left alone: nudge toward a stage that still has open tasks, then nap */
+  Walker.prototype.behave = function (dt) {
+    var w = this;
+    if (!w.started || seq || current || currentPanel || !guideOn) { w.calm = 0; return; }
+    w.calm += dt;
+    if (w.sleeping) return;
+    if (w.nudges < 2 && w.calm > 26) {
+      var open = ORDER.filter(function (id) { var p = progress(id); return p.total && p.done < p.total && id !== w.pid; });
+      if (!open.length) { w.nudges = 2; return; }
+      var id = open[w.nudgeIdx++ % open.length], P = plat(id);
+      w.calm = 0; w.nudges++;
+      w.goTo(id, (P.x1 + P.x2) / 2, "trot", function () {
+        var b = nodesEl.querySelector('[data-id="' + id + '"]');
+        if (b) { b.classList.add("briefing"); setTimeout(function () { b.classList.remove("briefing"); }, 3000); }
+        w.say(pick(G.nudge));
+      });
+      w.nudges = w.nudges; w.calm = 0;
+    } else if (w.nudges >= 2 && w.calm > 24 && (w.cat.state === "sit" || w.cat.state === "stand")) {
+      w.sleeping = true; w.cat.set("loaf"); w.bubble.hide();
+    }
+  };
 
-  function standFor(id) {
-    var l = L(id);
-    if (id === "warm") return { x: l.x - 40, y: l.y + l.h };
-    var h = l.h || BH;
-    return { x: l.x + 34, y: l.y + h + 80 / Math.max(scale, 0.5) };
-  }
+  var walker = null;
+  var lastTouch = Date.now();
+  function touch() { lastTouch = Date.now(); if (walker) walker.wake(); }
 
-  /* Dock: the guide's spot while a stage or a tool is open */
-  var dock = $("dock"), dockFace = $("dockFace");
-  dockFace.innerHTML = ART.mascot;
-  var dockBubble = makeBubble($("dockBubble"));
-  function sayDock(text) { dockBubble.say(text); }
-  dockFace.addEventListener("click", function () { sayDock(pick(G.tips)); });
-
+  /* Dock: Rumi sits in the corner while a stage or a tool is open */
+  var dock = $("dock");
+  var dockCat = window.Rumi.create({ state: "sit" });
+  dockCat.active = false;
+  dock.appendChild(dockCat.el);
+  var dockBubble = Bubble(dock);
+  dockCat.beforeUpdate = function (dt) {
+    if (dock.hidden) { dockCat.active = false; return; }
+    dockCat.active = true;
+    var r = dockCat.el.getBoundingClientRect();
+    lookAt(dockCat, r.left + r.width / 2, r.top + 8, dt, true);
+    idleLife(dockCat, dt, dockCat.state === "sit" || dockCat.state === "groom");
+  };
+  dockCat.el.addEventListener("click", function () {
+    dockCat.set("excited"); dockCat.say(); dockBubble.say(pick(G.tips));
+    setTimeout(function () { dockCat.set("sit"); }, 900);
+  });
+  function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); }
   function showDock(on) {
     if (!guideOn) { dock.hidden = true; return; }
+    var was = !dock.hidden;
     dock.hidden = !on;
-    if (guide) guide.el.style.visibility = on ? "hidden" : "";
+    if (on && !was) { dockCat.facing = -1; dockCat.set("excited"); setTimeout(function () { dockCat.set("sit"); }, 600); }
     if (!on) dockBubble.hide();
   }
 
-  var lastTouch = Date.now();
-  function touch() { lastTouch = Date.now(); }
-
-  /* Idle tour: when you leave him alone, he walks the pipeline and briefs each stage */
-  function tour() {
-    if (!guide || !guideOn || seq || current || currentPanel || guide.moving()) return;
-    if (Date.now() - lastTouch < 15000 || Date.now() - guide.lastSay < 9000) return;
-    var id = ORDER[guide.tourIndex % ORDER.length];
-    guide.tourIndex++;
-    var st = standFor(id);
-    guide.goTo(st.x, st.y, false).then(function () {
-      if (current || currentPanel || seq) return;
-      var b = nodesEl.querySelector('[data-id="' + id + '"]');
-      if (b) { b.classList.add("briefing"); setTimeout(function () { b.classList.remove("briefing"); }, 3200); }
-      guide.say(G.nodes[id] || "");
-    });
-  }
-  setInterval(tour, 1000);
-
-  /* Turning him on and off */
+  /* Turning her on and off */
   var gToggle = $("guideToggle");
   $("guideToggleName").textContent = G.name;
-  gToggle.querySelector(".gt-face").innerHTML = ART.mascot;
   function applyGuide() {
     gToggle.setAttribute("aria-pressed", guideOn ? "true" : "false");
     $("guideToggleState").textContent = guideOn ? "Guide on" : "Guide off";
-    if (guide) guide.el.hidden = !guideOn;
-    if (!guideOn) { dock.hidden = true; if (guide) guide.hush(); }
+    if (walker) walker.wrap.hidden = !guideOn;
+    if (!guideOn) { dock.hidden = true; if (walker) walker.bubble.hide(); }
     else if (current || currentPanel) showDock(true);
   }
   gToggle.addEventListener("click", function () {
     guideOn = !guideOn;
     store.set("pragyan.guide", guideOn ? null : "0");
     applyGuide();
-    if (guideOn && guide && !current && !currentPanel) { guide.hop(); guide.say("Back on duty, boss."); }
+    if (guideOn && walker && !current && !currentPanel) { walker.cat.set("excited"); walker.say("hi again!"); setTimeout(function () { walker.cat.set("sit"); }, 800); }
   });
 
   /* ---------------------------------------------------------------
      DETAIL: zoom a stage to fill the screen
      --------------------------------------------------------------- */
-  var current = null, busy = false, seq = false;
+  var current = null, busy = false, seq = false, seqId = null;
 
   function renderDetail(id) {
     var n = C.nodes[id];
@@ -651,34 +809,54 @@
     }, dur(160));
   }
 
-  /* Click a stage: the guide runs over, taps it, and it opens */
-  function requestOpen(id) {
+  /* Click a stage: Rumi runs over (on foot, by jumps), paws it, it opens */
+  function requestOpen(id, clickX) {
     touch();
+    /* clicking the same stage again while she is on her way opens it at once */
+    if (seq && seqId === id && !busy && !current) { seq = false; walker.plan = []; walker.act = null; walker.onArrive = null; walker.cat.set("sit"); openNode(id); return; }
     if (seq || busy || current) return;
+    seqId = id;
     var btn = nodesEl.querySelector('[data-id="' + id + '"]');
-    if (!guide || !guideOn || reduceMotion.matches) { openNode(id); return; }
+    if (!walker || !guideOn || reduceMotion.matches || !walker.started) { openNode(id); return; }
     seq = true;
-    guide.hush();
-    var st = standFor(id);
-    guide.goTo(st.x, st.y, true).then(function () { return guide.tap(btn); }).then(function () {
-      seq = false;
-      openNode(id);
+    walker.bubble.hide();
+    var P = plat(id);
+    var x = Math.max(P.x1, Math.min(P.x2, clickX == null ? (P.x1 + P.x2) / 2 : clickX));
+    var safety = setTimeout(function () { if (seq) { seq = false; openNode(id); } }, 12000);
+    walker.goTo(id, x, "run", function () {
+      var cat = walker.cat;
+      cat.set("pounce");
+      walker.say(pick(G.opening));
+      setTimeout(function () {
+        cat.set("tap");
+        setTimeout(function () { btn.classList.add("tapped"); }, 140);
+        setTimeout(function () {
+          btn.classList.remove("tapped");
+          cat.set("sit");
+          clearTimeout(safety);
+          if (seq) { seq = false; openNode(id); }
+        }, 340);
+      }, 380);
     });
   }
 
   nodesEl.addEventListener("click", function (e) {
     var b = e.target.closest(".node");
-    if (b) { e.stopPropagation(); requestOpen(b.dataset.id); }
+    if (!b) return;
+    e.stopPropagation();
+    var r = map.getBoundingClientRect();
+    requestOpen(b.dataset.id, (e.clientX - r.left) / scale);
   });
 
-  /* Click empty map: he walks there */
+  /* Click anywhere on the map: she goes there */
   map.addEventListener("click", function (e) {
-    if (e.target.closest(".node") || e.target.closest(".guide")) return;
+    if (e.target.closest(".node") || e.target.closest(".rumi")) return;
     touch();
-    if (!guide || !guideOn || seq) return;
+    if (!walker || !guideOn || seq || !walker.started) return;
     var r = map.getBoundingClientRect();
-    var x = (e.clientX - r.left) / scale, y = (e.clientY - r.top) / scale;
-    guide.goTo(x, y + 30 / scale, true).then(function () { guide.say(pick(G.empty)); });
+    var t = surfaceAt((e.clientX - r.left) / scale, (e.clientY - r.top) / scale);
+    walker.bubble.hide();
+    walker.goTo(t.pid, t.x, "run", function () { if (Math.random() < .6) walker.say(pick(G.arrive)); });
   });
 
   /* ---------------------------------------------------------------
@@ -805,10 +983,7 @@
     var b = e.target.closest(".tool");
     if (b) openPanel(b.dataset.panel);
   });
-  $("tiles").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-open-panel]");
-    if (b) openPanel(b.dataset.openPanel);
-  });
+  $("tbNext").addEventListener("click", function () { openPanel("todo"); });
 
   /* ---------------------------------------------------------------
      SHARED INTERACTIONS
@@ -841,13 +1016,13 @@
     if (cp) {
       var pp = C.panels.filter(function (x) { return x.type === "prompts"; })[0];
       copyText(pp.prompts[+cp.dataset.copy].text, cp);
-      if (guideOn) sayDock("Copied. Paste it into your research tool, then check every source.");
+      sayDock(G.copied);
       return;
     }
     var pdf = e.target.closest("[data-pdf]");
     if (pdf) { downloadPDF(pdf.dataset.pdf, pdf.dataset.arg); return; }
     var ph = e.target.closest("a[data-ph]");
-    if (ph) { e.preventDefault(); if (guideOn) sayDock("That link is a placeholder. Add the real one in content.js."); }
+    if (ph) { e.preventDefault(); sayDock(G.placeholder); }
   }
   detail.addEventListener("click", onContentClick);
   panel.addEventListener("click", onContentClick);
@@ -1070,19 +1245,95 @@
   window.PragyanBoard = { downloadPDF: downloadPDF };
 
   /* ---------------------------------------------------------------
-     START
+     START SCREEN: "Pragyan command room". Swipe up or click to enter.
      --------------------------------------------------------------- */
+  var intro = $("intro"), introInner = $("introInner"), titleWrap = $("introTitleWrap");
+  $("introKicker").textContent = C.meta.title + " · " + C.meta.board;
+  $("introTitle").textContent = C.meta.room;
+  (function loadPhoto(list) {
+    if (!list.length) return;
+    var img = $("introImg");
+    img.onload = function () { $("introPhoto").hidden = false; };
+    img.onerror = function () { loadPhoto(list.slice(1)); };
+    img.src = list[0];
+  })(["img/intro.jpg", "img/intro.png"]);
+
+  var introCat = window.Rumi.create({ state: "sit", facing: -1 });
+  var introSeat = document.createElement("div");
+  introSeat.className = "intro-seat";
+  introSeat.appendChild(introCat.el);
+  $("introTitle").appendChild(introSeat);
+  var introBubble = Bubble(introSeat);
+  introCat.beforeUpdate = function (dt) {
+    if (intro.hidden) { introCat.active = false; return; }
+    var r = introCat.el.getBoundingClientRect();
+    lookAt(introCat, r.left + r.width / 2, r.top + 10, dt, true);
+    if (!entered) idleLife(introCat, dt, introCat.state === "sit" || introCat.state === "groom");
+  };
+  function introSide() {
+    var r = introSeat.getBoundingClientRect();
+    introBubble.el.classList.toggle("edge-r", r.right + 170 > window.innerWidth);
+  }
+  window.addEventListener("resize", introSide);
+  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); } }, dur(900));
+
+  var entered = false;
+  function enter() {
+    if (entered) return;
+    entered = true;
+    introCat._act = null; introCat.expr = null;
+    introCat.set("excited");
+    introCat.say();
+    introBubble.say(G.introGo, 2000);
+    setTimeout(function () {
+      intro.classList.add("leaving");
+      document.body.classList.remove("intro-on");
+      setTimeout(function () { intro.hidden = true; }, dur(760));
+      startSite();
+    }, dur(850));
+  }
+  var drag = null;
+  intro.addEventListener("pointerdown", function (e) { drag = { y: e.clientY, dy: 0 }; });
+  intro.addEventListener("pointermove", function (e) {
+    if (!drag || entered) return;
+    drag.dy = Math.min(0, e.clientY - drag.y);
+    introInner.style.transform = "translateY(" + (drag.dy * .4) + "px)";
+  });
+  intro.addEventListener("pointerup", function () {
+    if (!drag) return;
+    var dy = drag.dy; drag = null;
+    introInner.style.transform = "";
+    if (dy < -50 || Math.abs(dy) < 8) enter();
+  });
+  intro.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > 12) enter(); }, { passive: true });
+  document.addEventListener("keydown", function (e) {
+    if (!entered && ["Enter", " ", "ArrowUp", "ArrowDown", "PageDown"].indexOf(e.key) !== -1) { e.preventDefault(); enter(); }
+  });
+
+  function startSite() {
+    fit();
+    drawIn();
+    if (!walker) return;
+    walker.started = true;
+    var s1 = plat("s1");
+    /* she leaps in from the left edge onto Stage 1, then strolls in */
+    walker.x = -60; walker.y = s1.y + 110; walker.pid = "s1";
+    walker.mode = "trot";
+    walker.onArrive = function () { walker.say(pick(G.landing)); };
+    if (reduceMotion.matches) { walker.x = s1.x1 + 50; walker.y = s1.y; walker.place(); return; }
+    walker.plan = [
+      { type: "jump", e: { from: "s1", to: "s1", tx: -60, lx: s1.x1 + 20, y0: s1.y + 110, y1: s1.y } },
+      { type: "walk", x: s1.x1 + 62 }
+    ];
+  }
+
   fit();
   window.addEventListener("resize", fit);
-  guide = new Guide();
+  walker = new Walker();
+  walker.place();
   fit();
   applyGuide();
-  drawIn();
-  setTimeout(function () {
-    if (!guideOn || !guide) return;
-    guide.hop();
-    guide.say(pick(G.greeting));
-  }, dur(1500));
+  if (/[?&]enter\b/.test(location.search)) { intro.hidden = true; document.body.classList.remove("intro-on"); entered = true; startSite(); }
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

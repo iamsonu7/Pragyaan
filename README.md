@@ -22,11 +22,19 @@ Everything you read on the board is in **`js/content.js`**. Change text, names a
 | Add, remove or reorder a sidebar tool | `panels` (order = sidebar order) |
 | Add a real Google Sheet, Form or WhatsApp link | replace `#sheet-link`, `#form-…`, `#whatsapp-link` with the real URL |
 | Add volunteer names | `panels` → `team` |
+| Change what Rumi says | `guide` (her name is `guide.name`) |
+| Change the countdown date | `meta.festDate` and `meta.festDateNote` |
 
 Inline formatting: `**bold**`, `[label](url)`, `` `code` ``, `[VERIFY]` and `TO-DO` (both show as tags).
 A link that starts with `#` shows as a placeholder.
 
 The positions of the boxes on the map are in `js/app.js` (`LAYOUT`). Colours are at the top of `css/style.css`.
+
+## Rumi
+
+Rumi is the little blue kitten who guides you. She enters on the start screen, then walks and jumps across the tops of the stage boxes. She never flies: if you move a box in `LAYOUT`, her jump routes are worked out again on load, and a jump whose arc would hit a box is never used. Click anywhere on the map and she goes there. Click a stage and she runs over, paws it, and it opens. Turn her off with the switch at the bottom of the sidebar.
+
+Start screen photo: put it at `img/intro.jpg`.
 
 ## PDFs
 
@@ -44,10 +52,12 @@ The site sends `noindex`, so search engines skip it. Anyone with the URL can sti
 
 ```
 index.html        shell
-css/style.css     style (black, thin muted neon, text first)
+css/style.css     style (soft UI, white and blues) + PDF print styles
 js/content.js     ALL content
-js/art.js         drawn skyline, icons, the mascot
-js/app.js         map layout, zoom, panels, mascot, PDFs
+js/art.js         icons and the PDF cover drawing
+js/rumi.js        Rumi the kitten: drawing, poses, gait
+js/app.js         start screen, map, Rumi's routes and jumps, zoom, panels, PDFs
+img/intro.jpg     start-screen photo (add your own; hidden if missing)
 sw.js             offline cache (only used when served over http/https)
 vercel.json       headers
 docs/BRIEF.md     the original build brief

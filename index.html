@@ -3,14 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pragyan 2026 · Sponsorship Board</title>
+  <title>Pragyan command room</title>
   <meta name="description" content="Leader's control board for Pragyan 2026 sponsorship.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f4f5f8">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%235b5bd6'/%3E%3Cpath d='M10 22V10h6.5a4 4 0 0 1 0 8H10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#edf3fc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='9' fill='%232f6bff'/%3E%3Cpath d='M10 22V10h6.5a4 4 0 0 1 0 8H10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="intro-on">
+  <!-- Start screen: swipe up or click to enter -->
+  <section class="intro" id="intro" aria-label="Pragyan command room. Swipe up or click to enter.">
+    <div class="intro-inner" id="introInner">
+      <figure class="intro-photo" id="introPhoto" hidden>
+        <img id="introImg" alt="">
+      </figure>
+      <div class="intro-title-wrap" id="introTitleWrap">
+        <div class="intro-kicker" id="introKicker"></div>
+        <h1 class="intro-title" id="introTitle"></h1>
+      </div>
+      <button class="intro-go" id="introGo">
+        <span class="chev-up" aria-hidden="true"><i></i><i></i></span>
+        <span>Swipe up or click anywhere</span>
+      </button>
+    </div>
+  </section>
+
   <div class="app" id="app">
     <aside class="sidebar" aria-label="Tools">
       <div class="brand">
@@ -20,11 +37,9 @@
           <div class="brand-sub" id="brandSub"></div>
         </div>
       </div>
-      <div class="nav-label">Tools</div>
       <nav class="tools" id="tools"></nav>
       <div class="side-foot">
         <button class="guide-toggle" id="guideToggle" aria-pressed="true">
-          <span class="gt-face" aria-hidden="true"></span>
           <span class="gt-text"><span id="guideToggleName"></span><small id="guideToggleState">Guide on</small></span>
           <span class="switch" aria-hidden="true"><i></i></span>
         </button>
@@ -34,18 +49,19 @@
 
     <main class="main" id="main">
       <div class="main-scroll" id="mainScroll">
-        <section class="hero" id="hero">
-          <div class="hero-text">
-            <div class="hero-kicker" id="heroKicker"></div>
-            <h1 class="hero-title" id="heroTitle"></h1>
-            <p class="hero-sub" id="heroSub"></p>
-            <div class="countdown" id="countdown" aria-live="off"></div>
-            <div class="hero-note" id="heroNote"></div>
+        <header class="topbar" id="topbar">
+          <div class="tb-hello">
+            <div class="tb-kicker" id="tbKicker"></div>
+            <h1 class="tb-title" id="tbTitle"></h1>
+            <div class="tb-stats" id="tbStats"></div>
           </div>
-          <div class="hero-art" id="heroArt"></div>
-        </section>
-
-        <section class="tiles" id="tiles"></section>
+          <div class="tb-count">
+            <div class="countdown" id="countdown"></div>
+            <div class="tb-note" id="tbNote"></div>
+          </div>
+          <div class="tb-progress" id="tbProgress"></div>
+          <button class="tb-next" id="tbNext" data-open-panel="todo"></button>
+        </header>
 
         <section class="map-card">
           <header class="map-head">
@@ -60,6 +76,7 @@
               <div class="map" id="map">
                 <svg class="roads" id="roads" aria-hidden="true"></svg>
                 <div class="nodes" id="nodes"></div>
+                <div class="floor" id="floor" aria-hidden="true"></div>
               </div>
             </div>
           </div>
@@ -75,8 +92,7 @@
       </section>
 
       <div class="dock" id="dock" hidden>
-        <div class="bubble left" id="dockBubble" hidden><div class="b-name"></div><div class="b-text"></div></div>
-        <button class="dock-face" id="dockFace" aria-label="Ask the guide for a tip"></button>
+        <div class="dock-shelf" aria-hidden="true"></div>
       </div>
     </main>
   </div>
@@ -89,6 +105,7 @@
 
   <script src="js/content.js"></script>
   <script src="js/art.js"></script>
+  <script src="js/rumi.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
