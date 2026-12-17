@@ -346,12 +346,17 @@
      them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
-  var Sfx = window.Sfx || { meow: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
+  var Sfx = window.Sfx || { speak: function () {}, hush: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
   var KK = window.Rumi.K;
   function fill(str) { return String(str).replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
   var guideOn = store.get("pragyan.guide") !== "0";
   var mouse = { x: -1e4, y: -1e4 };
   document.addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+
+  /* speak a line aloud and keep her mouth moving while she talks */
+  function voice(cat, text) {
+    Sfx.speak(fill(text), function () { cat.talk = Math.max(cat.talk, .35); });
+  }
 
   function Bubble(host) {
     var el = document.createElement("div");
@@ -515,8 +520,9 @@
       if (w.act) return;
       w.cat.set("excited");
       w.cat.say();
-      w.bubble.say(pick(G.tips));
-      Sfx.meow("happy");
+      var tip = pick(G.tips);
+      w.bubble.say(tip);
+      voice(w.cat, tip);
       setTimeout(function () { if (!w.act && w.cat.state === "excited") w.cat.set("sit"); }, 900);
     });
     w.cat.beforeUpdate = function (dt) { w.update(dt); };
@@ -527,10 +533,10 @@
     this.bubble.el.classList.toggle("edge-l", px < 90);
     this.bubble.el.classList.toggle("edge-r", px > vw - 90);
   };
-  Walker.prototype.say = function (t, kind) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); Sfx.meow(kind); };
+  Walker.prototype.say = function (t) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); voice(this.cat, t); };
   Walker.prototype.wake = function () {
     this.calm = 0; this.nudges = 0;
-    if (this.sleeping) { this.sleeping = false; this.cat.set("sit"); this.cat.squash(.12); this.say(G.wake, "sleepy"); }
+    if (this.sleeping) { this.sleeping = false; this.cat.set("sit"); this.cat.squash(.12); this.say(G.wake); }
   };
   Walker.prototype.goTo = function (pid, x, mode, onArrive) {
     var w = this;
@@ -659,10 +665,10 @@
     idleLife(dockCat, dt, dockCat.state === "sit" || dockCat.state === "groom");
   };
   dockCat.el.addEventListener("click", function () {
-    dockCat.set("excited"); dockCat.say(); dockBubble.say(pick(G.tips)); Sfx.meow("happy");
+    var tip = pick(G.tips); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip); voice(dockCat, tip);
     setTimeout(function () { dockCat.set("sit"); }, 900);
   });
-  function sayDock(text, kind) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); Sfx.meow(kind); }
+  function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); voice(dockCat, text); }
   function showDock(on) {
     if (!guideOn) { dock.hidden = true; return; }
     var was = !dock.hidden;
@@ -697,7 +703,7 @@
     guideOn = !guideOn;
     store.set("pragyan.guide", guideOn ? null : "0");
     applyGuide();
-    if (guideOn && walker && !current && !currentPanel) { walker.cat.set("excited"); walker.say("hi again!", "chirp"); setTimeout(function () { walker.cat.set("sit"); }, 800); }
+    if (guideOn && walker && !current && !currentPanel) { walker.cat.set("excited"); walker.say("hi again!"); setTimeout(function () { walker.cat.set("sit"); }, 800); }
   });
 
   /* ---------------------------------------------------------------
@@ -1296,7 +1302,7 @@
     introBubble.el.classList.toggle("edge-r", r.right + 170 > window.innerWidth);
   }
   window.addEventListener("resize", introSide);
-  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); Sfx.meow("meow"); } }, dur(900));
+  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); voice(introCat, G.intro); } }, dur(900));
 
   var entered = false;
   function enter() {
@@ -1305,7 +1311,7 @@
     introCat._act = null; introCat.expr = null;
     introCat.set("excited");
     introCat.say();
-    Sfx.meow("happy");
+    voice(introCat, G.introGo);
     setTimeout(function () { Sfx.swoosh(1); }, dur(820));
     introBubble.say(G.introGo, 2000);
     setTimeout(function () {

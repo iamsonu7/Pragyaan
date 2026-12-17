@@ -1,14 +1,15 @@
 /* Pragyan 2026 · Sponsorship Board · sounds.
    Everything is made live with Web Audio, so there are no sound files and it
-   works offline and from disk. Kept quiet on purpose: soft kitten mews for
-   Rumi, a faint "shh" tick for buttons, a soft swoosh when views open. */
+   works offline and from disk. Rumi's lines are spoken with the browser's
+   speech engine. UI sounds are kept quiet: a faint "shh" tick for buttons,
+   a soft swoosh when views open. */
 (function () {
   "use strict";
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, master = null, noiseBuf = null;
   var on = true;
   try { on = localStorage.getItem("pragyan.sound") !== "0"; } catch (e) {}
-  var lastMeow = -10, lastTick = -10;
+  var lastTick = -10;
 
   function init() {
     if (ctx || !AC) return ctx;
@@ -39,71 +40,63 @@
     return s;
   }
 
-  /* A kitten "mew": a bright buzzy tone shaped by two vowel filters that slide
-     from "ee" to "ah" to "ow", with a little vibrato. */
-  function mew(t, o) {
-    var d = o.d, f0 = o.f;
-    var osc = ctx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(f0 * .82, t);
-    osc.frequency.linearRampToValueAtTime(f0 * o.peak, t + d * .32);
-    osc.frequency.exponentialRampToValueAtTime(f0 * o.end, t + d);
-    var lfo = ctx.createOscillator(), lg = ctx.createGain();
-    lfo.frequency.value = rnd(6, 8);
-    lg.gain.value = f0 * .018;
-    lfo.connect(lg); lg.connect(osc.frequency);
-
-    var f1 = ctx.createBiquadFilter();
-    f1.type = "bandpass"; f1.Q.value = 5;
-    f1.frequency.setValueAtTime(2300, t);
-    f1.frequency.linearRampToValueAtTime(1500, t + d * .45);
-    f1.frequency.linearRampToValueAtTime(o.close || 850, t + d);
-    var f2 = ctx.createBiquadFilter();
-    f2.type = "bandpass"; f2.Q.value = 9; f2.frequency.value = 3300;
-    var g2 = ctx.createGain(); g2.gain.value = .35;
-
-    var env = ctx.createGain();
-    env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(o.v, t + .035);
-    env.gain.setValueAtTime(o.v, t + d * .55);
-    env.gain.exponentialRampToValueAtTime(.0005, t + d);
-
-    /* the trilled "mrrp" chirp */
-    var out = env;
-    if (o.trill) {
-      var am = ctx.createGain(), tl = ctx.createOscillator(), tg = ctx.createGain();
-      am.gain.value = .6; tl.frequency.value = 28; tg.gain.value = .4;
-      tl.connect(tg); tg.connect(am.gain);
-      env.connect(am); out = am;
-      tl.start(t); tl.stop(t + d + .05);
+  /* Rumi's voice: her lines read aloud by the browser's own speech engine
+     (works offline on most devices). We pick the most natural, light
+     English voice the device has and lift the pitch a little for a cute,
+     young sound. Lines are pre-written; nothing is generated. */
+  var synth = window.speechSynthesis || null, voice = null;
+  var VOICE_PREFS = [
+    /(Aria|Jenny|Ana|Michelle|Emma|Ava|Sonia|Libby|Neerja).*(Online|Natural)/i, /* Edge natural voices */
+    /Google UK English Female/i, /Google US English/i,
+    /^(Samantha|Karen|Moira|Tessa|Serena|Veena|Fiona)\b/i,                 /* Apple */
+    /Zira|Heera|Hazel|Susan/i,                                              /* Windows */
+    /female/i
+  ];
+  function pickVoice() {
+    if (!synth) return;
+    var vs = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    if (!vs.length) return;
+    for (var i = 0; i < VOICE_PREFS.length; i++) {
+      var m = vs.filter(function (v) { return VOICE_PREFS[i].test(v.name); })[0];
+      if (m) { voice = m; return; }
     }
-    osc.connect(f1); osc.connect(f2); f2.connect(g2);
-    f1.connect(env); g2.connect(env);
-    out.connect(master);
-    osc.start(t); lfo.start(t);
-    osc.stop(t + d + .05); lfo.stop(t + d + .05);
+    voice = vs[0];
   }
-
-  var KINDS = {
-    meow: function (t) { mew(t, { d: rnd(.38, .5), f: rnd(720, 860), peak: 1.32, end: .72, v: 0.51 }); },
-    mew: function (t) { mew(t, { d: rnd(.16, .22), f: rnd(950, 1100), peak: 1.18, end: .9, v: 0.42, close: 1300 }); },
-    chirp: function (t) { mew(t, { d: .24, f: rnd(560, 640), peak: 1.6, end: 1.45, v: 0.45, trill: true, close: 1700 }); },
-    happy: function (t) {
-      mew(t, { d: .17, f: 1000, peak: 1.25, end: 1.05, v: 0.38, close: 1400 });
-      mew(t + .2, { d: .26, f: 1080, peak: 1.3, end: .85, v: 0.42 });
-    },
-    sleepy: function (t) { mew(t, { d: .55, f: 560, peak: 1.12, end: .7, v: 0.29, close: 700 }); }
-  };
-
-  function meow(kind) {
-    if (!ready()) return;
-    var now = ctx.currentTime;
-    if (now - lastMeow < .9) return;
-    if (!kind && Math.random() < .3) return; /* she doesn't meow at every line */
-    lastMeow = now;
-    if (!kind) kind = Math.random() < .55 ? "mew" : "meow";
-    (KINDS[kind] || KINDS.mew)(now + .01);
+  if (synth) {
+    pickVoice();
+    if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
+    else synth.onvoiceschanged = pickVoice;
   }
+  function natural() { return voice && /Online|Natural/i.test(voice.name); }
+  function speakable(text) {
+    return String(text)
+      .replace(/\*\*|`|\[VERIFY\]|TO-DO/g, "")
+      .replace(/\.\.\./g, ",")
+      .replace(/(^|\s)pdf\b/gi, "$1P D F")
+      .replace(/\bi'm\b/gi, "I'm").replace(/\bi\b/g, "I")
+      .trim();
+  }
+  var speakTimer = null;
+  function speak(text, onTalk) {
+    if (!on || !synth || !text) return 0;
+    var t = speakable(text);
+    if (!t) return 0;
+    synth.cancel();
+    clearInterval(speakTimer);
+    var u = new SpeechSynthesisUtterance(t);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-IN";
+    /* natural voices crackle if pushed too far, so lift them less */
+    u.pitch = natural() ? 1.25 : 1.55;
+    u.rate = natural() ? 1.06 : 1.1;
+    u.volume = .9;
+    if (onTalk) {
+      u.onstart = function () { onTalk(); speakTimer = setInterval(onTalk, 250); };
+      u.onend = u.onerror = function () { clearInterval(speakTimer); };
+    }
+    synth.speak(u);
+    return t.length;
+  }
+  function hush() { if (synth) synth.cancel(); clearInterval(speakTimer); }
 
   /* A faint "shh" tick for buttons */
   function tick() {
@@ -165,12 +158,12 @@
   }
 
   window.Sfx = {
-    meow: meow, tick: tick, swoosh: swoosh, pop: pop, pat: pat,
+    speak: speak, hush: hush, tick: tick, swoosh: swoosh, pop: pop, pat: pat,
     get on() { return on; },
     set: function (v) {
       on = !!v;
       try { localStorage.setItem("pragyan.sound", on ? "1" : "0"); } catch (e) {}
-      if (on) { unlock(); setTimeout(function () { meow("chirp"); }, 60); }
+      if (on) { unlock(); setTimeout(function () { speak("yay, sound!"); }, 60); } else hush();
     }
   };
 })();
