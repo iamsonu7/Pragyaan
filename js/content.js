@@ -160,10 +160,10 @@ window.CONTENT = {
         {
           title: "Tools",
           items: [
-            "One master Google Sheet ([open](#sheet-link)).",
+            "One master Google Sheet ([open](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit)).",
             "Google Forms, one per job, each feeding its own tab: past sponsor records, professor contacts, vendor feedback calls, student survey (food orders, family businesses).",
             "Instagram Insights for reach.",
-            "A shared Drive folder for competitor brochures ([open](#drive-link)).",
+            "A shared Drive folder for competitor brochures ([open](https://drive.google.com/drive/folders/1zck46rhUlXTvIF9T9kytsay17bYNdVrY)).",
             "Apps Script pulls everything into a dashboard tab (the leader's view)."
           ]
         },
@@ -955,20 +955,20 @@ about a minute. Export as PDF with the contact number on every page.`
       sections: [
         {
           title: "Master sheet",
-          items: ["[Open the master Google Sheet](#sheet-link)"]
+          items: ["[Open the master Google Sheet](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit)"]
         },
         {
           title: "Planned tabs",
           items: [
-            "[Targets (with signals)](#sheet-link)",
-            "[Contacts](#sheet-link)",
-            "[Professors](#sheet-link)",
-            "[Vendors](#sheet-link)",
-            "[Past sponsors](#sheet-link)",
-            "[Objections bank](#sheet-link)",
-            "[Reach (weekly)](#sheet-link)",
-            "[Deals pipeline](#sheet-link)",
-            "[Dashboard](#sheet-link)"
+            "[Targets (with signals)](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=0)",
+            "[Contacts](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1037205855)",
+            "[Professors](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=973729173)",
+            "[Vendors](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1830548934)",
+            "[Past sponsors](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1660015824)",
+            "[Objections bank](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1217437594)",
+            "[Reach (weekly)](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1986871808)",
+            "[Deals pipeline](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1859395703)",
+            "[Dashboard](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=889275225)"
           ]
         },
         {
@@ -991,11 +991,11 @@ about a minute. Export as PDF with the contact number on every page.`
       id: "contacts",
       label: "Contacts",
       title: "Contacts list",
-      intro: "Placeholder. To be linked to the sheet later.",
+      intro: "The contacts live in the master sheet.",
       sections: [
         {
           title: "Contacts",
-          items: ["[Contacts tab in the master sheet](#sheet-link)"]
+          items: ["[Contacts tab in the master sheet](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1037205855)"]
         }
       ]
     },
