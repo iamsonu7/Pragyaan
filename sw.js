@@ -1,6 +1,6 @@
 /* Offline cache for the board. Network first, cache as fallback,
    so edits show up as soon as you are online. Bump VERSION to clear old caches. */
-var VERSION = "board-v11";
+var VERSION = "board-v12";
 var ASSETS = ["./", "index.html", "css/style.css", "js/content.js", "js/art.js", "js/rumi.js", "js/sound.js", "js/app.js", "sounds/car.mp3", "sounds/happy.mp3"];
 
 self.addEventListener("install", function (e) {

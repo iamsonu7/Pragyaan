@@ -122,7 +122,7 @@ Collect what we already know before pitching anyone.
   4. it is launching or expanding in North India or J&K
   5. it is hiring freshers or campus ambassadors
 - **Where to find cross-fest sponsor lists:** fest websites ("Sponsors" pages), fest Instagram during fest week (sponsor reveals, "powered by" posts), LinkedIn (brand managers post about fests they backed), and friends at other colleges who can share last year's brochure. Brands on 2+ fests go on the top signal list.
-- **Tools:** one master Google Sheet. Google Forms, one per job (past sponsor records, professor contacts, vendor feedback calls, student survey on food orders and family businesses), each feeding its own tab. Instagram Insights for reach. A shared Drive folder for competitor brochures. Apps Script pulls everything into a dashboard tab (the leader's view).
+- **Tools:** one master Google Sheet, one tab per job (no Google Forms: the owner dropped them). Instagram Insights for reach. A shared Drive folder for competitor brochures. Apps Script pulls everything into a dashboard tab (the leader's view).
 - **Automated company research:** a script pulls Google News for each target company, an AI step summarises what each one is pushing right now, plus Google Alerts on brand names, LinkedIn Sales Navigator (free trial) and the Meta Ad Library.
 - **How to learn what a company needs right now:** press releases and news (launches, expansions), LinkedIn job posts (a hiring push means they want students), Instagram and YouTube ads (who they target), annual reports and investor calls if listed, and above all asking their regional marketing person directly.
 
@@ -441,7 +441,6 @@ about a minute. Export as PDF with the contact number on every page.
 ### Data sheet
 - Placeholder link to the master Google Sheet (`#sheet-link`)
 - Planned tabs: Targets (with signals), Contacts, Professors, Vendors, Past sponsors, Objections bank, Reach (weekly), Deals pipeline, Dashboard
-- Placeholder links to each Google Form
 - **Objections bank** lives in the contacts sheet: every no is logged with its reason and the answer that worked
 
 ### Contacts list

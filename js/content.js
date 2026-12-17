@@ -161,7 +161,6 @@ window.CONTENT = {
           title: "Tools",
           items: [
             "One master Google Sheet ([open](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit)).",
-            "Google Forms, one per job, each feeding its own tab: past sponsor records, professor contacts, vendor feedback calls, student survey (food orders, family businesses).",
             "Instagram Insights for reach.",
             "A shared Drive folder for competitor brochures ([open](https://drive.google.com/drive/folders/1zck46rhUlXTvIF9T9kytsay17bYNdVrY)).",
             "Apps Script pulls everything into a dashboard tab (the leader's view)."
@@ -612,7 +611,7 @@ window.CONTENT = {
             "1 · Email professors first.",
             "2 · Volunteers visit in person and build the contact list; the professor casually shares numbers and context.",
             "3 · Before each visit, check the professor's LinkedIn, funded projects, consulting and PhD students' placements, so the volunteer can ask \"do you know anyone at these 3 companies?\"",
-            "4 · One fixed form: contact name, company, role, how the professor knows them, how warm the link is. Into one sheet the same day ([form](#form-professors)).",
+            "4 · One fixed format: contact name, company, role, how the professor knows them, how warm the link is. Into the [Professors tab](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=973729173) the same day.",
             "5 · Always ask: \"Can we mention your name when we reach out?\"",
             "6 · Split professors among volunteers, finish all visits in 1 week, start with departments that have industry projects.",
             "7 · A short note from the dean backing the drive opens doors faster."
@@ -632,7 +631,7 @@ window.CONTENT = {
         },
         {
           title: "Hidden campus network",
-          items: ["A 2-minute form to 1,600 students: does your family run a business, or work somewhere that might sponsor? ([form](#form-student-survey))"]
+          items: ["Ask the 1,600 students: does your family run a business, or work somewhere that might sponsor?"]
         },
         {
           title: "Staff bodies",
@@ -969,15 +968,6 @@ about a minute. Export as PDF with the contact number on every page.`
             "[Reach (weekly)](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1986871808)",
             "[Deals pipeline](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=1859395703)",
             "[Dashboard](https://docs.google.com/spreadsheets/d/1gxJgG_JWF1hzy_UDSU-JqcVse1J3tNBhtyeFk3LeJZI/edit#gid=889275225)"
-          ]
-        },
-        {
-          title: "Forms (one per job)",
-          items: [
-            "[Past sponsor records](#form-past-sponsors)",
-            "[Professor contacts](#form-professors)",
-            "[Vendor feedback calls](#form-vendor-feedback)",
-            "[Student survey: food orders & family businesses](#form-student-survey)"
           ]
         },
         {
