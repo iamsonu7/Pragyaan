@@ -346,6 +346,7 @@
      them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
+  var Sfx = window.Sfx || { meow: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
   var KK = window.Rumi.K;
   function fill(str) { return String(str).replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
   var guideOn = store.get("pragyan.guide") !== "0";
@@ -515,6 +516,7 @@
       w.cat.set("excited");
       w.cat.say();
       w.bubble.say(pick(G.tips));
+      Sfx.meow("happy");
       setTimeout(function () { if (!w.act && w.cat.state === "excited") w.cat.set("sit"); }, 900);
     });
     w.cat.beforeUpdate = function (dt) { w.update(dt); };
@@ -525,10 +527,10 @@
     this.bubble.el.classList.toggle("edge-l", px < 90);
     this.bubble.el.classList.toggle("edge-r", px > vw - 90);
   };
-  Walker.prototype.say = function (t) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); };
+  Walker.prototype.say = function (t, kind) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); Sfx.meow(kind); };
   Walker.prototype.wake = function () {
     this.calm = 0; this.nudges = 0;
-    if (this.sleeping) { this.sleeping = false; this.cat.set("sit"); this.cat.squash(.12); this.say(G.wake); }
+    if (this.sleeping) { this.sleeping = false; this.cat.set("sit"); this.cat.squash(.12); this.say(G.wake, "sleepy"); }
   };
   Walker.prototype.goTo = function (pid, x, mode, onArrive) {
     var w = this;
@@ -595,6 +597,7 @@
         if (u >= 1) {
           w.x = a.x1; w.y = a.y1; w.pid = e.to;
           cat.squash(.22); cat.shadow = 1;
+          if (e.y1 < e.y0 - 8) Sfx.pat();
           a.phase = "land"; a.t = 0;
           cat.set(e.y1 >= e.y0 - 8 && w.plan.length && w.v * scale > 120 ? "run" : "crouch");
         }
@@ -656,10 +659,10 @@
     idleLife(dockCat, dt, dockCat.state === "sit" || dockCat.state === "groom");
   };
   dockCat.el.addEventListener("click", function () {
-    dockCat.set("excited"); dockCat.say(); dockBubble.say(pick(G.tips));
+    dockCat.set("excited"); dockCat.say(); dockBubble.say(pick(G.tips)); Sfx.meow("happy");
     setTimeout(function () { dockCat.set("sit"); }, 900);
   });
-  function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); }
+  function sayDock(text, kind) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); Sfx.meow(kind); }
   function showDock(on) {
     if (!guideOn) { dock.hidden = true; return; }
     var was = !dock.hidden;
@@ -669,6 +672,18 @@
   }
 
   /* Turning her on and off */
+  /* soft tick on every button press */
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button, .chip, .check, a")) Sfx.tick();
+  }, true);
+  var sToggle = $("soundToggle");
+  function applySound() {
+    sToggle.setAttribute("aria-pressed", Sfx.on ? "true" : "false");
+    $("soundState").textContent = Sfx.on ? "Sound on" : "Sound off";
+  }
+  sToggle.addEventListener("click", function () { Sfx.set(!Sfx.on); applySound(); });
+  applySound();
+
   var gToggle = $("guideToggle");
   $("guideToggleName").textContent = G.name;
   function applyGuide() {
@@ -682,7 +697,7 @@
     guideOn = !guideOn;
     store.set("pragyan.guide", guideOn ? null : "0");
     applyGuide();
-    if (guideOn && walker && !current && !currentPanel) { walker.cat.set("excited"); walker.say("hi again!"); setTimeout(function () { walker.cat.set("sit"); }, 800); }
+    if (guideOn && walker && !current && !currentPanel) { walker.cat.set("excited"); walker.say("hi again!", "chirp"); setTimeout(function () { walker.cat.set("sit"); }, 800); }
   });
 
   /* ---------------------------------------------------------------
@@ -749,6 +764,7 @@
     mainScroll.style.opacity = "0";
 
     renderDetail(id);
+    Sfx.swoosh(1);
     var frame = makeFrame(accentOf(id));
     var anim = frame.animate([
       { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", borderRadius: "16px" },
@@ -777,6 +793,7 @@
     var btn = nodesEl.querySelector('[data-id="' + id + '"]');
     detail.classList.remove("is-in");
     showDock(false);
+    Sfx.swoosh(-1);
 
     setTimeout(function () {
       detail.hidden = true;
@@ -829,6 +846,7 @@
       walker.say(pick(G.opening));
       setTimeout(function () {
         cat.set("tap");
+        setTimeout(function () { Sfx.pat(); }, 140);
         setTimeout(function () { btn.classList.add("tapped"); }, 140);
         setTimeout(function () {
           btn.classList.remove("tapped");
@@ -940,6 +958,7 @@
     touch();
     if (current) instantCloseNode();
     if (currentPanel === id) { closePanel(); return; }
+    if (panel.hidden) Sfx.swoosh(1);
     currentPanel = id;
     renderPanel(p);
     tools.querySelectorAll(".tool").forEach(function (t) { t.setAttribute("aria-pressed", t.dataset.panel === id ? "true" : "false"); });
@@ -954,6 +973,7 @@
 
   function closePanel(instant) {
     if (panel.hidden) return;
+    if (!instant) Sfx.swoosh(-1);
     var id = currentPanel;
     currentPanel = null;
     tools.querySelectorAll(".tool").forEach(function (t) { t.setAttribute("aria-pressed", "false"); });
@@ -1031,6 +1051,7 @@
     var cb = e.target;
     if (!cb.matches('input[type="checkbox"][data-key]')) return;
     store.set(cb.dataset.key, cb.checked ? "1" : null);
+    Sfx.pop(cb.checked);
     document.querySelectorAll('input[data-key="' + cb.dataset.key + '"]').forEach(function (o) { o.checked = cb.checked; });
     refreshProgress();
     if (currentPanel === "todo") {
@@ -1275,7 +1296,7 @@
     introBubble.el.classList.toggle("edge-r", r.right + 170 > window.innerWidth);
   }
   window.addEventListener("resize", introSide);
-  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); } }, dur(900));
+  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); Sfx.meow("meow"); } }, dur(900));
 
   var entered = false;
   function enter() {
@@ -1284,6 +1305,8 @@
     introCat._act = null; introCat.expr = null;
     introCat.set("excited");
     introCat.say();
+    Sfx.meow("happy");
+    setTimeout(function () { Sfx.swoosh(1); }, dur(820));
     introBubble.say(G.introGo, 2000);
     setTimeout(function () {
       intro.classList.add("leaving");

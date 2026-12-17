@@ -10,6 +10,7 @@ The full brief, including every fact the board must hold, is in `docs/BRIEF.md`.
 - Style (v3, chosen by the owner): soft UI / neumorphism, mostly white with shades of blue. Royal blue = Big brands, ocean cyan = Startups & local, periwinkle = Vendors, steel blue = shared, pink only for to-do. Raised surfaces, pressed states sink in. Lively but smooth motion; respect `prefers-reduced-motion`.
 - Start screen says "Pragyan command room"; swipe up or click to enter. Optional photo at `img/intro.jpg` (hidden if missing).
 - Mascot "Rumi" is a small blue kitten (about two cursors tall). She only walks, runs and jumps between box tops and the floor; she never flies. Click anywhere and she goes there; click a stage and she runs over, paws it and it opens. Her lines are short, casual and pre-written, with no AI.
+- Sounds are synthesised with Web Audio in `js/sound.js` (no audio files): Rumi's mews, a faint tick on buttons, a soft swoosh for views. Keep them minimal and quiet; the Sound switch mutes them.
 - Every downloaded PDF carries the `iamsonu7` watermark and a "downloaded" stamp, EXCEPT the sponsor pitch brochure.
 - Footer mark: `Navy Knight project · iamsonu7` → github.com/iamsonu7.
 - If you change cached files or their list, bump `VERSION` in `sw.js`.

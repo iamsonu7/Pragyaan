@@ -39,8 +39,12 @@
       </div>
       <nav class="tools" id="tools"></nav>
       <div class="side-foot">
-        <button class="guide-toggle" id="guideToggle" aria-pressed="true">
+        <button class="guide-toggle" id="guideToggle" aria-pressed="true" title="Rumi">
           <span class="gt-text"><span id="guideToggleName"></span><small id="guideToggleState">Guide on</small></span>
+          <span class="switch" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="guide-toggle" id="soundToggle" aria-pressed="true" aria-label="Sound" title="Sound">
+          <span class="gt-text"><span>Sound</span><small id="soundState">Sound on</small></span>
           <span class="switch" aria-hidden="true"><i></i></span>
         </button>
         <div class="goal" id="goal"></div>
@@ -106,6 +110,7 @@
   <script src="js/content.js"></script>
   <script src="js/art.js"></script>
   <script src="js/rumi.js"></script>
+  <script src="js/sound.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
