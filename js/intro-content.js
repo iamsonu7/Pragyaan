@@ -48,10 +48,9 @@ window.INTRO = {
     ],
     gateBusy: "checking...",
     gateWrong: [
-      "nope. try again, genius.",
-      "galat. bilkul galat.",
-      "that ain't it, chief.",
-      "abey yaar. wrong."
+      "rasode mein kaun tha? tum the. galat password ke saath.",
+      "utha le re baba... mereko nahi, is password ko.",
+      "beta, tumse na ho payega. try again."
     ],
     /* after a few misses she loses it (car sound) */
     gateAngry: [
