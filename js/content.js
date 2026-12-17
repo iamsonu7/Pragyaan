@@ -42,6 +42,20 @@ window.CONTENT = {
     C: { name: "Vendors" }
   },
 
+  /* Small labels for the progress bits (next-stage tag, streak, stage complete) */
+  ui: {
+    next: "Next",
+    streak: "day streak",
+    streakNone: "Tick a task today to start a streak",
+    stageDone: "Stage complete",
+    boardDone: "Board complete",
+    statTasks: "Tasks",
+    statBoard: "Board",
+    statStreak: "Streak",
+    backToMap: "Back to map",
+    stay: "Keep reading"
+  },
+
   /* ---------------------------------------------------------------
      MAP NODES (stages). Keys must match the layout ids in app.js.
      --------------------------------------------------------------- */

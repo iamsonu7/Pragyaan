@@ -30,7 +30,9 @@
     back: icon('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
     expand: icon('<path d="M7 9.5l5 5 5-5"/>'),
     spark: icon('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
-    clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+    clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    flame: '<svg class="ic flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3.2-1.6 4.7-3.2 6.6C7.8 10.6 6 12.6 6 15.6 6 19.2 8.8 22 12.3 22c3.6 0 6.2-2.7 6.2-6.4 0-2.8-1.4-4.6-2.6-6-.2 1.4-.8 2.5-1.9 3.1.4-3.7-.3-7.6-1.4-10.5z" fill="currentColor"/><path d="M12.4 21.9c-2 0-3.4-1.5-3.4-3.4 0-1.9 1.5-3 2.6-4.3.3 1.2 1 1.9 1.8 2.2-.2-1.4.2-2.6 1-3.6.9 1.3 1.6 2.6 1.6 4.4 0 2.6-1.5 4.7-3.6 4.7z" fill="#fff" fill-opacity=".45"/></svg>',
+    trophy: '<svg class="ic trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4.2v1.6A3.6 3.6 0 0 0 7.6 10.2M17 5h2.8v1.6a3.6 3.6 0 0 1-3.4 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.6 13.6h2.8v3.2h-2.8z" fill="currentColor"/><rect x="7.6" y="16.6" width="8.8" height="3.6" rx="1.4" fill="currentColor"/><path d="M9.2 5.6v3.2" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg>'
   };
 
   var nodeIcon = {

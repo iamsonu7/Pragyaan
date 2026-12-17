@@ -124,6 +124,20 @@
     set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   };
 
+  /* Streak: the days on which at least one task was ticked (this device) */
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function activeDays() { try { return JSON.parse(store.get("pragyan.days") || "[]"); } catch (e) { return []; } }
+  function markToday() {
+    var d = activeDays(), k = dayKey();
+    if (d.indexOf(k) === -1) { d.push(k); store.set("pragyan.days", JSON.stringify(d.slice(-400))); }
+  }
+  function streak() {
+    var d = activeDays(), n = 0, day = new Date();
+    if (d.indexOf(dayKey(day)) === -1) day.setDate(day.getDate() - 1); /* not ticked yet today: yesterday still counts */
+    while (d.indexOf(dayKey(day)) !== -1) { n++; day.setDate(day.getDate() - 1); }
+    return n;
+  }
+
   /* ---------------------------------------------------------------
      TASKS (the To-do panel) and progress per stage
      --------------------------------------------------------------- */
@@ -215,12 +229,17 @@
   tick();
   setInterval(tick, 1000);
 
+  function streakHTML() {
+    var s = streak();
+    return '<div class="tb-streak' + (s ? " hot" : "") + '" title="' + esc(C.ui.streakNone) + '">' + ART.icons.flame +
+      (s ? "<b>" + s + "</b> " + esc(C.ui.streak) : esc(C.ui.streakNone)) + "</div>";
+  }
   /* Top bar: progress and next up */
   function renderTop() {
     var p = progress();
     var next = TASKS.filter(function (t) { return !isDone(t); })[0];
     var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-    $("tbProgress").innerHTML = '<div class="tb-ring">' + ringSVG(p, 58, 6) + '</div><div><div class="tb-label">Progress</div><div class="tb-big">' + pct + '%</div><div class="tb-sub">' + p.done + " of " + p.total + " tasks</div></div>";
+    $("tbProgress").innerHTML = '<div class="tb-ring">' + ringSVG(p, 58, 6) + '</div><div><div class="tb-label">Progress</div><div class="tb-big">' + pct + '%</div><div class="tb-sub">' + p.done + " of " + p.total + " tasks</div>" + streakHTML() + "</div>";
     $("tbNext").innerHTML = '<div class="tb-label">' + ART.icons.spark + ' Next up</div><div class="tb-next-text">' +
       (next ? fmt(plain(next.text).replace(/ Ask them, in short:$/, "")) : "Everything is ticked.") + '</div><div class="tb-sub">Open To-do →</div>';
   }
@@ -268,6 +287,7 @@
       '<span class="node-top"><span class="node-ic">' + ART.icons[ART.nodeIcon[Lo.id]] + "</span>" +
       '<span class="node-kicker">' + esc(n.kicker.replace(/^Road [A-Z] · /, "")) + "</span></span>" +
       '<span class="node-ring" data-ring="' + Lo.id + '">' + ringSVG(progress(Lo.id), 34, 3) + "</span>" +
+      '<span class="next-tag">' + esc(C.ui.next) + "</span>" +
       '<span class="node-title">' + esc(n.title) + "</span>" +
       '<span class="node-tag">' + esc(n.tagline || "") + "</span>" +
       "</button>";
@@ -279,6 +299,13 @@
 
   function refreshProgress() {
     nodesEl.querySelectorAll("[data-ring]").forEach(function (el) { el.innerHTML = ringSVG(progress(el.dataset.ring), 34, 3); });
+    /* the next stage to work on: the first, in path order, with open tasks */
+    var nextId = ORDER.filter(function (id) { var q = progress(id); return q.total && q.done < q.total; })[0];
+    nodesEl.querySelectorAll(".node").forEach(function (n) {
+      var q = progress(n.dataset.id);
+      n.classList.toggle("is-next", n.dataset.id === nextId);
+      n.classList.toggle("is-done", !!q.total && q.done === q.total);
+    });
     var dr = detail.querySelector("[data-detail-ring]");
     if (dr) dr.innerHTML = ringSVG(progress(dr.dataset.detailRing), 52, 5);
     renderTop();
@@ -840,6 +867,8 @@
     detail.classList.remove("is-in");
     showDock(false);
     Sfx.swoosh(-1);
+    var cpo = detail.querySelector(".complete");
+    if (cpo) cpo.remove();
 
     setTimeout(function () {
       detail.hidden = true;
@@ -1075,6 +1104,11 @@
       head.setAttribute("aria-expanded", open);
       return;
     }
+    if (e.target.closest("[data-cp-stay]")) {
+      var cpl = detail.querySelector(".complete");
+      if (cpl) { cpl.classList.remove("in"); setTimeout(function () { cpl.remove(); }, dur(240)); }
+      return;
+    }
     if (e.target.closest("[data-close]")) {
       if (this === detail) closeNode(); else closePanel();
       return;
@@ -1109,7 +1143,9 @@
   function onCheck(e) {
     var cb = e.target;
     if (!cb.matches('input[type="checkbox"][data-key]')) return;
+    var cp0 = current ? progress(current) : null, wasFull = cp0 && cp0.total && cp0.done === cp0.total;
     store.set(cb.dataset.key, cb.checked ? "1" : null);
+    if (cb.checked) markToday();
     if (!cb.checked) Sfx.pop(false);
     else {
       var happy = getHappy(dockCat);
@@ -1128,6 +1164,47 @@
       if (lab && !reduceMotion.matches) { lab.classList.remove("pop"); void lab.offsetWidth; lab.classList.add("pop"); }
     }
     if (guideOn) sayDock(cb.checked ? (openCount() ? pick(G.taskDone) : G.allDone) : G.taskUndone);
+    if (cb.checked && current && this === detail && !wasFull) {
+      var sp = progress(current);
+      if (sp.total && sp.done === sp.total) { var cid = current; setTimeout(function () { if (current === cid) showComplete(cid); }, dur(500)); }
+    }
+  }
+
+  /* Stage complete: a short reward card over the stage */
+  function showComplete(id) {
+    var old = detail.querySelector(".complete");
+    if (old) old.remove();
+    var p = progress(id), all = progress(), boardDone = all.total && all.done === all.total;
+    var conf = "";
+    if (!reduceMotion.matches) {
+      var cols = ["rgb(var(--road-a))", "rgb(var(--road-b))", "rgb(var(--road-c))", "#ffc21a", "rgb(var(--todo))"];
+      for (var i = 0; i < 46; i++) {
+        conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;background:" + cols[i % cols.length] +
+          ";animation-delay:" + (Math.random() * .45).toFixed(2) + "s;animation-duration:" + (1.3 + Math.random()).toFixed(2) + "s;--r:" + Math.round(Math.random() * 720 - 360) + "deg;--dx:" + Math.round(Math.random() * 140 - 70) + 'px"></i>';
+      }
+    }
+    var el = document.createElement("div");
+    el.className = "complete";
+    el.innerHTML = '<div class="confetti" aria-hidden="true">' + conf + "</div>" +
+      '<div class="cp-card" role="status">' +
+        '<div class="cp-trophy">' + ART.icons.trophy + "</div>" +
+        '<h2 class="cp-title">' + esc(boardDone ? C.ui.boardDone : C.ui.stageDone) + "</h2>" +
+        '<div class="cp-sub">' + esc(C.nodes[id].kicker + " · " + C.nodes[id].title) + "</div>" +
+        '<div class="cp-stats">' +
+          '<div class="cp-stat" style="--c:var(--road-a)"><b>' + p.done + "/" + p.total + "</b><span>" + esc(C.ui.statTasks) + "</span></div>" +
+          '<div class="cp-stat" style="--c:var(--road-b)"><b>' + (all.total ? Math.round(all.done / all.total * 100) : 0) + "%</b><span>" + esc(C.ui.statBoard) + "</span></div>" +
+          '<div class="cp-stat" style="--c:255, 150, 0"><b>' + streak() + "</b><span>" + esc(C.ui.statStreak) + "</span></div>" +
+        "</div>" +
+        '<div class="cp-actions"><button class="btn" data-cp-stay>' + esc(C.ui.stay) + "</button>" +
+        '<button class="btn primary" data-close>' + ART.icons.back + esc(C.ui.backToMap) + "</button></div>" +
+      "</div>";
+    var mr = main.getBoundingClientRect();
+    el.style.left = mr.left + "px"; el.style.top = mr.top + "px"; el.style.width = mr.width + "px"; el.style.height = mr.height + "px";
+    detail.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("in"); });
+    if (!boardDone) Sfx.fanfare();
+    dockCat.set("excited");
+    setTimeout(function () { if (dockCat.state === "excited") dockCat.set("sit"); }, 1500);
   }
   detail.addEventListener("change", onCheck);
   panel.addEventListener("change", onCheck);
