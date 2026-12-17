@@ -103,7 +103,7 @@ async function login(req) {
   /* hash both sides first so the comparison takes the same time either way */
   const k = secretOf();
   if (!same(await hmac(k, "pw|" + given), await hmac(k, "pw|" + password))) {
-    await sleep(900); /* slows down guessing */
+    await sleep(400); /* slows down guessing */
     return json(401, { ok: false });
   }
   const cookie = COOKIE + "=" + (await makeToken()) + "; Path=/; Max-Age=" + DAYS * 86400 + "; HttpOnly; Secure; SameSite=Lax";

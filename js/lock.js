@@ -262,7 +262,7 @@
     say(G.gateOk, 2000);
     Sfx.fanfare();
     clearInterval(idleTimer);
-    setTimeout(function () { location.replace(LOCAL ? "index.html" : "/"); }, dur(1100));
+    setTimeout(function () { location.replace(LOCAL ? "index.html" : "/"); }, dur(650));
   }
 
   form.addEventListener("submit", function (e) {
