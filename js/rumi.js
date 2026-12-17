@@ -73,6 +73,7 @@
     s.expr = null;
     s.shades = false; s.shadesY = -16;
     s.angAmt = 0;
+    s.happyT = 0; s.blushAmt = 0;
     s.tail = []; for (var i = 0; i < TAIL_N; i++) s.tail.push(s.cur.tb + s.cur.tc * i);
     s.paws = null;
     s.shadow = 1;
@@ -139,6 +140,13 @@
     s.mouthO = mk("ellipse", { cx: 1.6, cy: 4.7, rx: 1.15, ry: 1.2, fill: "#d0567f" }, H);
     mk("path", { d: "M -3.4 3.6 L -8.6 2.8 M -3.4 4.6 L -8.4 5.2 M 6.6 3.6 L 11.8 2.8 M 6.6 4.6 L 11.6 5.2", stroke: "#ffffff", "stroke-width": .45, "stroke-linecap": "round", opacity: .9 }, H);
 
+    /* her bow tie, always on */
+    s.tie = mk("g", {}, I);
+    mk("path", { d: "M 0 0 L -4.2 -2.6 Q -5 0 -4.2 2.6 Z M 0 0 L 4.2 -2.6 Q 5 0 4.2 2.6 Z", fill: "#ff5c93", stroke: "#e23f78", "stroke-width": .5, "stroke-linejoin": "round" }, s.tie);
+    mk("path", { d: "M -3.4 -1.2 L -1.6 -.5 M 3.4 -1.2 L 1.6 -.5", stroke: "#ffd0e0", "stroke-width": .55, "stroke-linecap": "round" }, s.tie);
+    mk("ellipse", { cx: 0, cy: 0, rx: 1.25, ry: 1.45, fill: "#e23f78" }, s.tie);
+    mk("ellipse", { cx: -.35, cy: -.45, rx: .4, ry: .35, fill: "#ffd0e0", opacity: .8 }, s.tie);
+
     s.zz = [];
     for (var i = 0; i < 3; i++) s.zz.push(mk("text", { "font-size": 5 + i, "font-weight": 800, fill: "#5f8ee8", "font-family": "system-ui, sans-serif", opacity: 0 }, svg));
     s.zz.forEach(function (z) { z.textContent = "z"; });
@@ -159,6 +167,8 @@
   };
   Cat.prototype.squash = function (v) { this.sqV += v; };
   Cat.prototype.say = function () { this.talk = 1.1; };
+  /* happy mode: blushing, hearts, happy eyes for a few seconds */
+  Cat.prototype.beHappy = function (sec) { this.happyT = sec || 4.4; this.expr = "happy"; var c = this; clearTimeout(c._hx); c._hx = setTimeout(function () { if (c.expr === "happy") c.expr = null; }, (sec || 4.4) * 1000); };
 
   function ik(jx, jy, tx, ty, a, b, sign) {
     var dx = tx - jx, dy = ty - jy, d = Math.hypot(dx, dy) || .001;
@@ -304,6 +314,8 @@
     var hrT = c.hr + (awake && s.state !== "groom" ? s.lookS.y * 9 : 0) + (s.state === "groom" ? Math.sin(s.t * 3) * 4 : 0);
     s.hrx += (hrT - s.hrx) * damp(8, dt);
     s.head.setAttribute("transform", "translate(" + f(hcx) + " " + f(hcy) + ") rotate(" + f(s.hrx) + ")");
+    var tr = s.hrx * D2R, tlx = -1.2, tly = 8.1;
+    s.tie.setAttribute("transform", "translate(" + f(hcx + tlx * Math.cos(tr) - tly * Math.sin(tr)) + " " + f(hcy + tlx * Math.sin(tr) + tly * Math.cos(tr)) + ") rotate(" + f(s.hrx * .6 + Math.sin(s.t * 2.3) * 2) + ") scale(.92)");
     s.eyes.setAttribute("transform", "translate(" + f(s.lookS.x * .9) + " " + f(s.lookS.y * .6) + ")");
 
     s.blinkT -= dt;
@@ -315,6 +327,14 @@
     var squint = 1 - .5 * s.angAmt;
     s.eyeL.setAttribute("ry", f(2.75 * bl * squint)); s.eyeR.setAttribute("ry", f(2.65 * bl * squint));
     s.brows.setAttribute("opacity", f(s.angAmt));
+    s.happyT = Math.max(0, s.happyT - dt);
+    var wantBlush = Math.max(s.exAmt, s.happyT > 0 ? 1 : 0, s.expr === "happy" ? .6 : 0);
+    s.blushAmt += (wantBlush - s.blushAmt) * damp(5, dt);
+    var bA = s.blushAmt, bP = .6 + .1 * Math.sin(s.t * 5) * bA;
+    s.blushL.setAttribute("rx", f(1.8 * (1 + .55 * bA))); s.blushL.setAttribute("ry", f(1.1 * (1 + .45 * bA)));
+    s.blushR.setAttribute("rx", f(1.6 * (1 + .55 * bA))); s.blushR.setAttribute("ry", f(1.05 * (1 + .45 * bA)));
+    s.blushL.setAttribute("opacity", f(bP + .4 * bA)); s.blushR.setAttribute("opacity", f(bP + .4 * bA));
+    s.blushL.setAttribute("fill", bA > .3 ? "#ff7aa6" : COL.pink); s.blushR.setAttribute("fill", bA > .3 ? "#ff7aa6" : COL.pink);
     s.vein.setAttribute("opacity", f(s.angAmt * (.75 + .25 * Math.sin(s.t * 14))));
     s.vein.setAttribute("transform", "translate(" + f(s.fc * 10) + " -30) scale(" + f(1 + .12 * Math.sin(s.t * 14)) + ")");
     s.eyes.setAttribute("opacity", expr === "open" ? 1 : 0);
@@ -362,9 +382,9 @@
     });
     s.hearts.forEach(function (h, i) {
       var tt = (s.t * .9 + i / 3) % 1;
-      var on = s.exAmt > .3;
+      var on = s.exAmt > .3 || s.happyT > 0;
       h.setAttribute("transform", "translate(" + f(fx * (8 + i * 5) + Math.sin(tt * 6 + i) * 2) + " " + f(-26 - tt * 18) + ") scale(" + f(.8 + tt * .4) + ")");
-      h.setAttribute("opacity", on ? f(Math.sin(tt * Math.PI) * s.exAmt) : 0);
+      h.setAttribute("opacity", on ? f(Math.sin(tt * Math.PI) * Math.max(s.exAmt, s.happyT > 0 ? .8 : 0)) : 0);
     });
   };
 

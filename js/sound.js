@@ -4,7 +4,7 @@
    buttons, swooshes for views, chimes for tasks, little jump and landing
    sounds for Rumi, and a few one-offs (PDF paper, the intro shades drop).
    Rumi has no voice: her lines are text only. One supplied file lives in
-   sounds/: car.mp3 plays when she gets angry. */
+   sounds/: car.mp3 plays when she gets angry, happy.mp3 in her happy mode. */
 (function () {
   "use strict";
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -175,8 +175,9 @@
 
 
   /* Sounds the owner supplied, played as plain audio files (works from disk).
-     angry: Rumi loses her temper. */
-  var FILES = { angry: { src: "sounds/car.mp3", vol: .55 } };
+     angry: Rumi loses her temper. happy: Rumi's happy mode. */
+  var FILES = { angry: { src: "sounds/car.mp3", vol: .55 }, happy: { src: "sounds/happy.mp3", vol: .5 } };
+  var lastClip = {};
   var clips = {};
   function clip(name) {
     var c = FILES[name];
@@ -184,24 +185,29 @@
     if (!clips[name]) { clips[name] = new Audio(c.src); clips[name].preload = "auto"; clips[name].volume = c.vol; }
     return clips[name];
   }
-  function play(name) {
-    if (!on) return;
+  function play(name, gap) {
+    if (!on) return false;
+    var now = Date.now();
+    if (gap && lastClip[name] && now - lastClip[name] < gap) return false;
+    lastClip[name] = now;
+    for (var k in clips) if (k !== name) stopClip(k); /* one mood at a time */
     var a = clip(name);
-    if (!a) return;
-    try { a.currentTime = 0; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    if (!a) return false;
+    try { a.currentTime = 0; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) { return false; }
+    return true;
   }
   function stopClip(name) { var a = clips[name]; if (a) { a.pause(); a.currentTime = 0; } }
   /* warm the file up after the first tap so it plays instantly later */
-  window.addEventListener("pointerdown", function warm() { window.removeEventListener("pointerdown", warm, true); clip("angry"); }, true);
+  window.addEventListener("pointerdown", function warm() { window.removeEventListener("pointerdown", warm, true); clip("angry"); clip("happy"); }, true);
 
   window.Sfx = {
     tick: tick, swoosh: swoosh, pop: pop, pat: pat, blip: blip, hop: hop, land: land, hover: hover,
-    chime: chime, fanfare: fanfare, angry: function () { play("angry"); }, stopClip: stopClip, paper: paper, sparkle: sparkle, drop: drop, thunk: thunk,
+    chime: chime, fanfare: fanfare, angry: function () { play("angry"); }, happy: function () { return play("happy", 9000); }, stopClip: stopClip, paper: paper, sparkle: sparkle, drop: drop, thunk: thunk,
     get on() { return on; },
     set: function (v) {
       on = !!v;
       try { localStorage.setItem("pragyan.sound", on ? "1" : "0"); } catch (e) {}
-      if (on) { unlock(); setTimeout(function () { pop(true); }, 60); } else stopClip("angry");
+      if (on) { unlock(); setTimeout(function () { pop(true); }, 60); } else { stopClip("angry"); stopClip("happy"); }
     }
   };
 })();

@@ -346,7 +346,7 @@
      them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
-  var Sfx = window.Sfx || { angry: function () {}, blip: function () {}, hop: function () {}, land: function () {}, hover: function () {}, chime: function () {}, fanfare: function () {}, paper: function () {}, sparkle: function () {}, drop: function () {}, thunk: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
+  var Sfx = window.Sfx || { angry: function () {}, happy: function () { return false; }, blip: function () {}, hop: function () {}, land: function () {}, hover: function () {}, chime: function () {}, fanfare: function () {}, paper: function () {}, sparkle: function () {}, drop: function () {}, thunk: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
   var KK = window.Rumi.K;
   function fill(str) { return String(str).replace(/\{name\}/g, C.meta.leader || "boss").replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
   var guideOn = store.get("pragyan.guide") !== "0";
@@ -420,6 +420,12 @@
     if (this.hits.length >= this.n && now - this.last > 9000) { this.last = now; this.hits = []; return true; }
     return false;
   };
+  /* happy mode: blush, hearts, happy eyes, and the owner's happy sound */
+  function getHappy(cat) {
+    if (cat.state === "angry") return false;
+    cat.beHappy(4.4);
+    return Sfx.happy();
+  }
   function getAngry(cat, bubble, lines, onCalm) {
     cat._act = null; cat.expr = null;
     cat.set("angry");
@@ -541,7 +547,7 @@
       if (w.poke.hit()) { w.plan = []; w.act = null; w.onArrive = null; w.sulking = true; getAngry(w.cat, w.bubble, G.angry, function () { w.sulking = false; }); return; }
       if (w.act) return;
       w.cat.set("excited");
-      Sfx.sparkle();
+      if (!getHappy(w.cat)) Sfx.sparkle();
       w.cat.say();
       var tip = pick(G.tips);
       w.bubble.say(tip);
@@ -699,7 +705,7 @@
   dockCat.el.addEventListener("click", function () {
     if (dockCat.state === "angry") { dockCat.squash(.1); return; }
     if (dockPoke.hit()) { getAngry(dockCat, dockBubble, G.angry); return; }
-    var tip = pick(G.tips); Sfx.sparkle(); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip);
+    var tip = pick(G.tips); dockCat.set("excited"); if (!getHappy(dockCat)) Sfx.sparkle(); dockCat.say(); dockBubble.say(tip);
     setTimeout(function () { dockCat.set("sit"); }, 900);
   });
   function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); }
@@ -1105,8 +1111,11 @@
     if (!cb.matches('input[type="checkbox"][data-key]')) return;
     store.set(cb.dataset.key, cb.checked ? "1" : null);
     if (!cb.checked) Sfx.pop(false);
-    else if (openCount()) Sfx.chime();
-    else Sfx.fanfare();
+    else {
+      var happy = getHappy(dockCat);
+      if (!openCount()) Sfx.fanfare();
+      else if (!happy) Sfx.chime();
+    }
     document.querySelectorAll('input[data-key="' + cb.dataset.key + '"]').forEach(function (o) { o.checked = cb.checked; });
     refreshProgress();
     if (currentPanel === "todo") {

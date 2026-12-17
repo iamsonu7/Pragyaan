@@ -38,6 +38,8 @@ Sounds: Rumi has no voice; her lines are text only. Small effects are synthesise
 
 Angry mood: poke Rumi 4 times quickly, or send her to 6 places within a few seconds, and she snaps. She arches her back, flattens her ears, puffs her tail, plays `sounds/car.mp3` and rants for a moment (`guide.angry`, `guide.angryMove`), then calms down (`guide.calm`). To swap the sound, replace `sounds/car.mp3` and bump `VERSION` in `sw.js`.
 
+Happy mood: pet Rumi once, or tick a task, and she blushes pink, shows little hearts and happy eyes, and plays `sounds/happy.mp3` (at most once every 9 s). She wears a pink bow tie all the time.
+
 After the start screen, Rumi leaps into a split across two boxes, puts on her shades, and introduces herself as Baddie Rumi (the only place that name is used) with rolling captions (`guide.brief` in `content.js`, one caption per line). Click anywhere, press Enter or press **skip** to go straight to the board. Write `{name}` in any of her lines to use the leader's name (`meta.leader`).
 
 Start screen photo: put it at `img/intro.jpg`.
@@ -64,6 +66,7 @@ js/art.js         icons and the PDF cover drawing
 js/rumi.js        Rumi the kitten: drawing, poses, gait
 js/sound.js       sound effects (synthesised, plus files in sounds/)
 sounds/car.mp3    Rumi's angry sound (supplied by the owner)
+sounds/happy.mp3  Rumi's happy sound (supplied by the owner)
 js/app.js         start screen, map, Rumi's routes and jumps, zoom, panels, PDFs
 img/intro.jpg     start-screen photo (add your own; hidden if missing)
 sw.js             offline cache (only used when served over http/https)
