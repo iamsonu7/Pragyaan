@@ -20,6 +20,18 @@ window.CONTENT = {
     board: "Sponsorship Board",
     version: "Leader's Board · v1",
     goal: "Count rupees closed, not emails sent.",
+    leader: "Sonu",
+    /* Countdown target. The brief only says "first week of February 2027". */
+    festDate: "2027-02-01T10:00:00+05:30",
+    festDateNote: "1 Feb 2027 assumed [VERIFY exact date]",
+    stats: [
+      { value: "5,000", label: "footfall last fest" },
+      { value: "1,600+", label: "students on campus" },
+      { value: "3", label: "days of fest" },
+      { value: "2 a.m.", label: "campus still awake" }
+    ],
+    /* Watermark on every downloaded PDF except the sponsor pitch brochure. */
+    watermark: "iamsonu7",
     owner: { label: "Navy Knight project · iamsonu7", href: "https://github.com/iamsonu7" }
   },
 
@@ -984,7 +996,7 @@ about a minute. Export as PDF with the contact number on every page.`
           title: "First",
           highlight: true,
           items: [
-            { t: "**Get the complete event plan from the supervisors, then build the inventory list.** Ask them, in short:", sub: [
+            { t: "**Get the complete event plan from the supervisors, then build the inventory list.** Ask them, in short:", stage: ["s1"], sub: [
               "each event + day + time + venue",
               "expected crowd per event",
               "stage and screens",
@@ -1001,19 +1013,19 @@ about a minute. Export as PDF with the contact number on every page.`
         {
           title: "Others",
           items: [
-            "Ask this year's coordinators what new things they're bringing",
-            "Make the inventory list (every sellable space, screen, wall, event)",
-            "Build the status inventory and match it to the \"president\" event organiser, after finding out what she wants (status, business or a cut)",
-            "Make sponsor rules: one set for corporate sponsors, one for vendors (vendors are critical)",
-            "Find which professors and departments have the most industry projects or consulting work",
-            "Contact Monster about 1 month before Pragyan (early January)",
-            "Ask the team and professors whether they have family or contacts in Kathua, Samba or Srinagar",
-            "Set price floors per category",
-            "Write volunteer scripts (opening message per category, call script, top 5 objection answers)",
-            "Run Prompts 1, 2, 3 and verify the results",
-            "Call last year's vendors: \"why not again?\"",
-            "Thank-you note with photos to ICICI and Shiv Naresh, then a different-budget pitch",
-            "Make-good offer to Scube and Polymer"
+            { t: "Ask this year's coordinators what new things they're bringing", stage: ["s1"] },
+            { t: "Make the inventory list (every sellable space, screen, wall, event)", stage: ["s1"] },
+            { t: "Build the status inventory and match it to the \"president\" event organiser, after finding out what she wants (status, business or a cut)", stage: ["s2", "C-pro"] },
+            { t: "Make sponsor rules: one set for corporate sponsors, one for vendors (vendors are critical)", stage: ["s5"] },
+            { t: "Find which professors and departments have the most industry projects or consulting work", stage: ["warm"] },
+            { t: "Contact Monster about 1 month before Pragyan (early January)", stage: ["A-pro"] },
+            { t: "Ask the team and professors whether they have family or contacts in Kathua, Samba or Srinagar", stage: ["warm"] },
+            { t: "Set price floors per category", stage: ["s5"] },
+            { t: "Write volunteer scripts (opening message per category, call script, top 5 objection answers)", stage: ["A-out", "B-out", "C-out"] },
+            { t: "Run Prompts 1, 2, 3 and verify the results", stage: ["s1", "A-pro", "B-pro"] },
+            { t: "Call last year's vendors: \"why not again?\"", stage: ["C-pro"] },
+            { t: "Thank-you note with photos to ICICI and Shiv Naresh, then a different-budget pitch", stage: ["A-out"] },
+            { t: "Make-good offer to Scube and Polymer", stage: ["A-out"] }
           ]
         },
         {
@@ -1022,6 +1034,14 @@ about a minute. Export as PDF with the contact number on every page.`
           items: ["Money target", "Week-by-week timeline", "Paperwork and approvals (the leader handles these)"]
         }
       ]
+    },
+
+    {
+      id: "downloads",
+      label: "Downloads",
+      title: "Downloads",
+      type: "downloads",
+      intro: "Every file opens your browser's print window. Pick **Save as PDF**. All files carry the iamsonu7 watermark, except the sponsor pitch brochure."
     },
 
     {
@@ -1129,5 +1149,139 @@ about a minute. Export as PDF with the contact number on every page.`
         }
       ]
     }
-  ]
+  ],
+
+  /* ---------------------------------------------------------------
+     THE GUIDE (mascot). Pre-written lines, no AI.
+     {days} = days to the fest, {left} = open to-do tasks.
+     --------------------------------------------------------------- */
+  guide: {
+    name: "Munim",
+    role: "your deal manager",
+    greeting: [
+      "Good to see you, boss. {days} days to Pragyan. Shall we start at Stage 1?",
+      "Morning, boss. {left} tasks open and {days} days on the clock. I'll walk you through.",
+      "Welcome back. Remember the rule this year: rupees closed, not emails sent."
+    ],
+    nodes: {
+      s1: "Stage 1 is homework: past sponsors, reach, crowd map. The inventory list is still open, boss.",
+      s2: "Design sets the prices. Anchor at 1.5–2× the range, and remove an item instead of cutting the price.",
+      "A-pro": "Big brands. Monster wants a call in early January, and ICICI needs a different budget this time.",
+      "A-out": "Warm intro first, deck within a day. Store managers only give you the right name.",
+      "B-pro": "Startups and local brands: BEC, I2EDC and IIM Jammu incubators, JKEDI, Unstop, Internshala.",
+      "B-out": "Message the founder directly. Name the signal, give one idea, send the deck after they reply.",
+      "C-pro": "Vendors. Lock in the sandwich and burger vendor first, then restart the referral chain.",
+      "C-out": "Go in person in the evening, with a printed one-pager and fixed prices.",
+      s5: "Closing: a price floor per category, and every yes in writing the same day. Floors aren't set yet.",
+      s6: "Fulfilment: one checklist per sponsor, shared with the brand. Scube and Polymer never again.",
+      s7: "Recap within a week, plus an early-renewal offer. Renewals are the real money.",
+      warm: "Warm sources feed all three roads. Professors first: finish every visit in one week.",
+      side: "Every view is a deck number. Log the week's reach every Sunday."
+    },
+    panels: {
+      tactics: "Tactics. Rule one: state the price, then stop talking.",
+      prompts: "Research prompts. Verify every name and link they give you.",
+      sheet: "The sheet links are still placeholders. Add the real ones when they're ready.",
+      contacts: "Contacts will live in the sheet. Nothing is linked yet.",
+      todo: "{left} tasks open. The highlighted one comes first.",
+      downloads: "Pick a file, then choose Save as PDF. Your watermark goes on everything except the pitch.",
+      vocab: "Rights holder means us. We own the event and sell its rights.",
+      rules: "After the sports fest, vendor rules matter most. Full payment before setup.",
+      team: "No names yet. Volunteers are beginners: give them scripts and a fixed daily target.",
+      parking: "Gray-area ideas. Ask before finalising the 'special place' idea."
+    },
+    tips: [
+      "An instant yes means you priced too low.",
+      "Trade, never give. Every concession gets something back.",
+      "'Not right now' means 'ask me later'. Log the month they name.",
+      "No reply usually means the wrong person. Find the named decision-maker.",
+      "Never give a discount and an extra together.",
+      "Swap 'one of its kind' for one hard number.",
+      "Follow up after 3 days, then after a week, then mark it cold.",
+      "Ask a vendor for 3 names right after they sign, when they're happiest.",
+      "Send the automated 400 as background. The 30 signal targets get real effort.",
+      "Prepare the other side's win first: what makes them look good to their boss?"
+    ],
+    empty: [
+      "Nothing here, boss. The boxes are where the money is.",
+      "Empty road. Click any stage and I'll open it for you.",
+      "I'll wait here. Stage 1 is a good place to start."
+    ],
+    taskDone: ["Done. {left} to go.", "Ticked. {left} left, boss.", "Good. One step closer to rupees closed."],
+    allDone: "Every task ticked. Time to count the rupees.",
+    taskUndone: "Unticked. It's back on the list.",
+    pdf: "Opening the print window. Choose Save as PDF.",
+    pitch: "No watermark on the pitch. Put the real phone number in before you send it.",
+    back: "Back on the map. Where next?"
+  },
+
+  /* ---------------------------------------------------------------
+     SPONSOR PITCH BROCHURE (goes outside the team, no watermark).
+     Facts only from the brief. Replace phone and email before sending.
+     --------------------------------------------------------------- */
+  pitch: {
+    phone: "[Phone number]",
+    email: "[Email]",
+    contact: "Sponsorship team · Pragyan 2026",
+    cover: {
+      kicker: "IIT Jammu · first week of February 2027",
+      title: "Pragyan 2026",
+      line: "The gateway to J&K's young consumers."
+    },
+    hook: {
+      big: "The only IIT",
+      label: "in Jammu & Kashmir",
+      text: "Local universities can only offer J&K students. Pragyan brings students from every state in India to one place: a pan-India sample inside J&K."
+    },
+    audience: {
+      big: "5,000",
+      label: "footfall over 3 days",
+      points: [
+        "1,600+ students live on campus",
+        "Young, educated, mostly engineering students",
+        "From every state in India"
+      ]
+    },
+    night: {
+      big: "2 a.m.",
+      label: "and the campus is still buying",
+      text: "Students stay up till about 2 a.m. Maggi and energy drinks are the top night purchases. Your stall sits near the hostels through the night hours."
+    },
+    gets: {
+      title: "What your brand gets",
+      items: [
+        "An activation stall: sampling, contests, demos",
+        "Main stage branding",
+        "Reels and stories on the Pragyan pages",
+        "A named event or hackathon track with your own problem statement",
+        "A short survey at your stall on what J&K students buy",
+        "Hiring visibility with engineering talent",
+        "A post-fest recap report with numbers and photos"
+      ]
+    },
+    tiers: [
+      { name: "Title partner", for: "National brands", price: "₹3.5L", items: [
+        "Title naming: \"Pragyan presented by you\"", "Main stage branding", "Activation stall, all 3 nights",
+        "Reels and stories integration", "Goodie bag inserts", "Post-fest recap report"] },
+      { name: "Startup partner", for: "Startups and D2C brands", price: "₹75k", featured: true, items: [
+        "Your name on a hackathon track or event", "Stall", "Reels and stories",
+        "Sign-up or survey drive at your stall", "Logo on posters"] },
+      { name: "Local partner", for: "J&K businesses and food brands", price: "₹24k", items: [
+        "Prime stall spot for 3 days", "Power and setup", "Stage announcements", "Poster mention"] }
+    ],
+    past: {
+      title: "Brands that have backed IIT Jammu events",
+      names: ["Dabur", "ICICI Bank", "Shiv Naresh"],
+      note: "In cash and in kind."
+    },
+    cta: {
+      big: "10 minutes.",
+      text: "That's all we ask for a first call. We'll come with a plan built around what your brand is pushing right now."
+    },
+    checks: [
+      "Replace the phone number and email in js/content.js (pitch.phone, pitch.email).",
+      "Confirm the past sponsors may be named. [VERIFY]",
+      "Confirm the prices against last year's data. [VERIFY]"
+    ]
+  }
 };

@@ -28,6 +28,10 @@ A link that starts with `#` shows as a placeholder.
 
 The positions of the boxes on the map are in `js/app.js` (`LAYOUT`). Colours are at the top of `css/style.css`.
 
+## PDFs
+
+Open **Downloads** in the sidebar. You can download the whole board, a single stage, a volunteer sheet per road, or the sponsor pitch brochure. Each one opens the print window, where you choose **Save as PDF**. Every file carries the `iamsonu7` watermark and a download time, except the pitch brochure. Put the real phone number and email in `pitch.phone` and `pitch.email` before you send the brochure.
+
 ## Deploy on Vercel
 
 1. vercel.com → **Add New… → Project** → import `iamsonu7/Pragyaan`.
@@ -42,7 +46,8 @@ The site sends `noindex`, so search engines skip it. Anyone with the URL can sti
 index.html        shell
 css/style.css     style (black, thin muted neon, text first)
 js/content.js     ALL content
-js/app.js         map layout, zoom, panels
+js/art.js         drawn skyline, icons, the mascot
+js/app.js         map layout, zoom, panels, mascot, PDFs
 sw.js             offline cache (only used when served over http/https)
 vercel.json       headers
 docs/BRIEF.md     the original build brief
