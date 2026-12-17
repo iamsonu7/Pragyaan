@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pragyan 2026 · Sponsorship Board</title>
+  <meta name="description" content="Leader's control board for Pragyan 2026 sponsorship.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='none' stroke='%236fc6e8' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Tools">
+      <div class="brand">
+        <div class="brand-title" id="brandTitle"></div>
+        <div class="brand-sub" id="brandSub"></div>
+        <div class="brand-ver" id="brandVer"></div>
+      </div>
+      <nav class="tools" id="tools"></nav>
+      <div class="goal" id="goal"></div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div class="topbar-title">The pipeline</div>
+        <div class="legend" id="legend"></div>
+        <div class="hint">Click a stage to open it</div>
+      </header>
+
+      <div class="map-scroll" id="mapScroll">
+        <div class="map-viewport" id="mapViewport">
+          <div class="map" id="map">
+            <svg class="roads" id="roads" aria-hidden="true"></svg>
+            <div class="nodes" id="nodes"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+        <div class="detail-inner" id="detailInner"></div>
+      </section>
+
+      <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" hidden>
+        <div class="panel-inner" id="panelInner"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <a id="ownerMark" href="https://github.com/iamsonu7" target="_blank" rel="noopener">Navy Knight project · iamsonu7</a>
+  </footer>
+
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
