@@ -60,6 +60,10 @@ window.INTRO = {
     gateCalm: "okay. breathe. try again.",
     gateOk: "fine. you're in.",
     gateError: "the server's being weird. try again in a bit.",
+    /* shown under the box when the lock itself is not set up (owner's help text) */
+    gateNoPass: "Lock not set up: add SITE_PASSWORD in Vercel → Settings → Environment Variables (Production), then redeploy.",
+    gateNoServer: "Lock server not running (error {code}): middleware.js was not deployed. Check the latest deployment in Vercel.",
+    gateFail: "Server error {code}. Try again.",
     gateLocal: "opened from disk, so there's no lock here. go on."
   }
 };

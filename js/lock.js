@@ -283,10 +283,14 @@
       busy = false; go.disabled = false;
       if (res.ok) opened();
       else if (res.status === 401) wrong();
-      else { msg.classList.add("bad"); msg.textContent = G.gateError; say(G.gateError, 2600); }
+      else {
+        var help = res.status === 503 ? G.gateNoPass : res.status === 404 || res.status === 405 ? G.gateNoServer : G.gateFail;
+        msg.classList.add("bad"); msg.textContent = help.replace("{code}", res.status);
+        say(G.gateError, 2600);
+      }
     }).catch(function () {
       busy = false; go.disabled = false;
-      msg.classList.add("bad"); msg.textContent = G.gateError;
+      msg.classList.add("bad"); msg.textContent = G.gateError + " (no connection)";
     });
   });
   /* keep clicks and keys inside the gate from reaching the start screen */

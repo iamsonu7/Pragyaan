@@ -2,7 +2,7 @@
    so edits show up as soon as you are online. Bump VERSION to clear old caches.
    It is installed only from the board, so only after the password. It never
    caches a redirect or a refused file (the lock answers those). */
-var VERSION = "board-v15";
+var VERSION = "board-v16";
 var ASSETS = ["./", "index.html", "css/style.css", "js/content.js", "js/art.js", "js/rumi.js", "js/sound.js", "js/app.js", "sounds/car.mp3", "sounds/happy.mp3",
   "lock.html", "css/lock.css", "js/intro-content.js", "js/lock.js"];
 
