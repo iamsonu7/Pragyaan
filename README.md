@@ -8,8 +8,9 @@ It is a map of the whole pipeline plus a sidebar of tools: tactics, prompts, she
 
 ## Open it
 
-- **Locally:** double-click `index.html`. No server or build step is needed.
-- **Online:** deploy the repo on Vercel (below). Once it has loaded online, a service worker keeps a copy that works offline.
+- **Online:** the site is locked. Everyone lands on the front door (`lock.html`): the start screen, Rumi's brief, then a password box that she keeps kicking. The right password opens the board for 7 days on that browser. See **The lock** below.
+- **Locally:** double-click `lock.html` for the intro, or `index.html` for the board. From disk there is no lock (there is no server to check the password). No build step is needed.
+- Once the board has loaded online, a service worker keeps a copy that works offline.
 
 ## Edit content
 
@@ -42,7 +43,7 @@ Progress touches: the next stage with open tasks pulses and shows a small "Next"
 
 Happy mood: pet Rumi once, or tick a task, and she blushes pink, shows little hearts and happy eyes, and plays `sounds/happy.mp3` (at most once every 9 s). She wears a pink bow tie all the time.
 
-After the start screen, Rumi leaps into a split across two boxes, puts on her shades, and introduces herself as Baddie Rumi (the only place that name is used) with rolling captions (`guide.brief` in `content.js`, one caption per line). Click anywhere, press Enter or press **skip** to go straight to the board. Write `{name}` in any of her lines to use the leader's name (`meta.leader`).
+After the start screen, Rumi leaps into a split across two boxes, puts on her shades, and introduces herself as Baddie Rumi (the only place that name is used) with rolling captions, one caption per line. Press **skip** to go straight to the password. Then she stands on the password box and keeps kicking it until you type the password. Wrong answers get a "nope"; three in a row and she loses it (car sound). These public lines live in `js/intro-content.js`, not `content.js`, because the front door may only load public files. Write `{name}` in any of her lines to use the leader's name.
 
 Start screen photo: put it at `img/intro.jpg`.
 
@@ -56,12 +57,32 @@ Open **Downloads** in the sidebar. You can download the whole board, a single st
 2. Framework preset: **Other**. Leave the build command empty. Output directory: `.` (the root).
 3. Deploy. Every push to the production branch redeploys.
 
-The site sends `noindex`, so search engines skip it. Anyone with the URL can still open it.
+The site sends `noindex`, so search engines skip it.
+
+## The lock
+
+`middleware.js` runs on Vercel's servers before any file is sent. Without a valid login cookie, only the front door and the public files it needs are served (`lock.html`, `css/lock.css`, `js/intro-content.js`, `js/rumi.js`, `js/sound.js`, `js/lock.js`, the two sounds, the intro photo, `sw.js`). Every other file, including the board, its content, code and styles, is refused. Pages redirect to the lock; other files get `401`.
+
+The password is checked on the server against an environment variable. It is never written in the code. In Vercel → Project → **Settings → Environment Variables**, add for Production (and Preview):
+
+- `SITE_PASSWORD`: the password.
+- `SITE_SECRET`: a long random string. It signs the login cookie. Change it to log everyone out.
+
+Then redeploy. If `SITE_PASSWORD` is missing, everything stays locked.
+
+- Log out: open `/api/logout`.
+- Keep the GitHub repo **private**. A public repo shows all the source, whatever the site does.
+- Old deployments keep their own URLs and were not locked. Delete them in Vercel, or turn on Deployment Protection for previews.
 
 ## Files
 
 ```
-index.html        shell
+lock.html         the front door: start screen, brief, password (public)
+css/lock.css      its style (public)
+js/intro-content.js  its lines: start screen, brief, password gate (public)
+js/lock.js        its script (public)
+middleware.js     the lock: checks the password on Vercel, guards every other file
+index.html        the board (after the password)
 css/style.css     style (soft UI, white and blues) + PDF print styles
 js/content.js     ALL content
 js/art.js         icons and the PDF cover drawing
@@ -69,10 +90,11 @@ js/rumi.js        Rumi the kitten: drawing, poses, gait
 js/sound.js       sound effects (synthesised, plus files in sounds/)
 sounds/car.mp3    Rumi's angry sound (supplied by the owner)
 sounds/happy.mp3  Rumi's happy sound (supplied by the owner)
-js/app.js         start screen, map, Rumi's routes and jumps, zoom, panels, PDFs
+js/app.js         map, Rumi's routes and jumps, zoom, panels, PDFs
 img/intro.jpg     start-screen photo (add your own; hidden if missing)
 sw.js             offline cache (only used when served over http/https)
 vercel.json       headers
+.vercelignore     files kept out of the deploy (docs, notes)
 docs/BRIEF.md     the original build brief
 ```
 

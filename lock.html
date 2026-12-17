@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pragyan command room</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#edf3fc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='9' fill='%232f6bff'/%3E%3Cpath d='M10 22V10h6.5a4 4 0 0 1 0 8H10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/lock.css">
+</head>
+<body>
+  <!-- The front door. The only page anyone can open without the password.
+       It loads only public files: css/lock.css, js/intro-content.js,
+       js/rumi.js, js/sound.js, js/lock.js and the two sounds. -->
+  <section class="intro" id="intro" aria-label="Pragyan command room. Swipe up or click to enter.">
+    <div class="intro-inner" id="introInner">
+      <figure class="intro-photo" id="introPhoto" hidden>
+        <img id="introImg" alt="">
+      </figure>
+      <div class="intro-title-wrap" id="introTitleWrap">
+        <div class="intro-kicker" id="introKicker"></div>
+        <h1 class="intro-title" id="introTitle"></h1>
+      </div>
+      <div class="intro-brief" id="introBrief" hidden>
+        <div class="brief-card">
+          <div class="brief-stage" id="briefStage"><i class="bblock l"></i><i class="bblock r"></i></div>
+          <div class="captions" id="captions" aria-live="polite"></div>
+        </div>
+        <button class="brief-skip" id="briefSkip">skip</button>
+      </div>
+      <div class="gate" id="gate" hidden>
+        <form class="gate-card" id="gateForm" autocomplete="off" novalidate>
+          <div class="gate-kicker" id="gateKicker"></div>
+          <h2 class="gate-title" id="gateTitle"></h2>
+          <div class="gate-stage" id="gateStage">
+            <label class="gate-box" id="gateBox">
+              <span class="sr-only" id="gateLabel"></span>
+              <input id="gatePass" name="password" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="200" required>
+            </label>
+          </div>
+          <button class="gate-go" id="gateGo" type="submit"></button>
+          <div class="gate-msg" id="gateMsg" aria-live="polite"></div>
+        </form>
+      </div>
+      <button class="intro-go" id="introGo">
+        <span class="chev-up" aria-hidden="true"><i></i><i></i></span>
+        <span>Swipe up or click anywhere</span>
+      </button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <a id="ownerMark" href="https://github.com/iamsonu7" target="_blank" rel="noopener">Navy Knight project · iamsonu7</a>
+  </footer>
+
+  <script src="js/intro-content.js"></script>
+  <script src="js/rumi.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/lock.js"></script>
+</body>
+</html>

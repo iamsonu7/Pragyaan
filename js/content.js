@@ -1164,22 +1164,8 @@ about a minute. Export as PDF with the contact number on every page.`
      --------------------------------------------------------------- */
   guide: {
     name: "Rumi",
-    /* start screen */
-    intro: "should we go? i'm getting bored.",
-    introGo: "finally. let's go.",
-    /* The brief between the start screen and the board. She does a split
-       across two boxes and says this. The only place she is "Baddie Rumi".
-       One caption per line, about 50 words in all. */
-    brief: [
-      "yo. i'm Baddie Rumi.",
-      "someone here loves animals way too much, so now i run this place.",
-      "this is the Pragyan 2026 sponsorship command room.",
-      "every step, from research to the signed deal.",
-      "click any box, i'll run over and open it.",
-      "tick your tasks. no excuses.",
-      "picture abhi baaki hai. let's fucking go."
-    ],
-    briefSkip: "skip",
+    /* The start screen, the brief and the password gate are public,
+       so their lines live in js/intro-content.js, not here. */
     landing: [
       "okay, stage 1 first. don't argue.",
       "start here. trust the process.",

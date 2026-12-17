@@ -1407,155 +1407,8 @@
   }
   window.PragyanBoard = { downloadPDF: downloadPDF };
 
-  /* ---------------------------------------------------------------
-     START SCREEN: "Pragyan command room". Swipe up or click to enter.
-     --------------------------------------------------------------- */
-  var intro = $("intro"), introInner = $("introInner"), titleWrap = $("introTitleWrap");
-  $("introKicker").textContent = C.meta.title + " · " + C.meta.board;
-  $("introTitle").textContent = C.meta.room;
-  (function loadPhoto(list) {
-    if (!list.length) return;
-    var img = $("introImg");
-    img.onload = function () { $("introPhoto").hidden = false; };
-    img.onerror = function () { loadPhoto(list.slice(1)); };
-    img.src = list[0];
-  })(["img/intro.jpg", "img/intro.png"]);
-
-  var introCat = window.Rumi.create({ state: "sit", facing: -1 });
-  var introSeat = document.createElement("div");
-  introSeat.className = "intro-seat";
-  introSeat.appendChild(introCat.el);
-  $("introTitle").appendChild(introSeat);
-  var introBubble = Bubble(introSeat);
-  introCat.beforeUpdate = function (dt) {
-    if (intro.hidden) { introCat.active = false; return; }
-    var r = introCat.el.getBoundingClientRect();
-    lookAt(introCat, r.left + r.width / 2, r.top + 10, dt, !briefing && !entered);
-    if (!entered) idleLife(introCat, dt, introCat.state === "sit" || introCat.state === "groom");
-  };
-  function introSide() {
-    var r = introSeat.getBoundingClientRect();
-    introBubble.el.classList.toggle("edge-r", r.right + 170 > window.innerWidth);
-  }
-  window.addEventListener("resize", introSide);
-  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); } }, dur(900));
-
-  var entered = false, briefing = false, briefTimers = [];
-  function enter() {
-    if (entered) return;
-    entered = true;
-    introCat._act = null; introCat.expr = null;
-    introCat.set("excited");
-    introCat.say();
-    introBubble.say(G.introGo, 2000);
-    later(function () { if (G.brief && G.brief.length) startBrief(); else finishBrief(); }, dur(1150));
-  }
-  function later(fn, ms) { briefTimers.push(setTimeout(fn, ms)); }
-
-  /* Rumi sits in the middle and tells you what this is, as captions */
-  var briefEl = $("introBrief"), capsEl = $("captions");
-  $("briefSkip").textContent = G.briefSkip || "skip";
-  function startBrief() {
-    briefing = true;
-    introBubble.hide();
-    intro.classList.add("briefing");
-    Sfx.swoosh(1);
-    later(function () {
-      titleWrap.hidden = true;
-      $("introGo").hidden = true;
-      $("briefStage").appendChild(introSeat);
-      introCat.set("stand"); introCat.facing = 1;
-      seatAt(startX(), 0);
-      briefEl.hidden = false;
-      requestAnimationFrame(function () { briefEl.classList.add("in"); });
-      later(function () { Sfx.thunk(); }, dur(120));
-      later(function () { Sfx.thunk(); }, dur(260));
-      later(stunt, dur(900));
-    }, dur(430));
-  }
-  /* place Rumi on the brief stage (px from the centre of the gap, px up) */
-  function startX() {
-    var st = $("briefStage"), lb = st.querySelector(".bblock.l");
-    return lb ? lb.offsetLeft + lb.offsetWidth * .45 - st.clientWidth / 2 : -110;
-  }
-  function seatAt(x, y) { introSeat.style.transform = "translate(" + x.toFixed(1) + "px," + (-y).toFixed(1) + "px) scale(var(--seat-s))"; }
-  /* the stunt: crouch on the left box, leap, land in a split across the gap */
-  function stunt() {
-    if (!briefing) return;
-    introCat.set("crouch");
-    later(function () {
-      if (!briefing) return;
-      Sfx.hop();
-      var t0 = performance.now(), T = reduceMotion.matches ? 1 : 560, x0 = startX();
-      introCat.set("air");
-      (function fly(now) {
-        if (!briefing) return;
-        var u = Math.min(1, (now - t0) / T);
-        var x = x0 * (1 - u), y = 74 * 4 * u * (1 - u);
-        introCat.airVy = u < .5 ? -1 : 1;
-        introCat.tiltT = u < .5 ? -14 : 10;
-        seatAt(x, y);
-        if (u < 1) requestAnimationFrame(fly);
-        else {
-          introCat.set("split"); introCat.squash(.24);
-          Sfx.land(true);
-          later(function () { introCat.shades = true; Sfx.drop(); }, dur(450));
-          later(function () { caption(0); }, dur(1250));
-        }
-      })(t0);
-    }, dur(320));
-  }
-  function caption(i) {
-    if (!briefing) return;
-    var lines = G.brief;
-    if (i >= lines.length) { later(finishBrief, dur(1500)); return; }
-    var words = fill(lines[i]).split(/\s+/);
-    var old = capsEl.querySelectorAll(".cap");
-    old.forEach(function (c, k) { c.classList.add("old"); if (k < old.length - 1) c.classList.add("gone"); });
-    setTimeout(function () { capsEl.querySelectorAll(".cap.gone").forEach(function (c) { c.remove(); }); }, 500);
-    var line = document.createElement("div");
-    line.className = "cap";
-    Sfx.blip();
-    line.innerHTML = words.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join(" ");
-    capsEl.appendChild(line);
-    var spans = line.querySelectorAll("span"), step = reduceMotion.matches ? 0 : 230;
-    spans.forEach(function (sp, k) { later(function () { sp.classList.add("on"); }, k * step + 20); });
-    introCat.talk = Math.max(introCat.talk, (words.length * step) / 1000 + .2);
-    if (i === 0) introCat.squash(.1);
-    later(function () { caption(i + 1); }, words.length * (step || 330) + 520);
-  }
-  function finishBrief() {
-    if (!entered || intro.classList.contains("leaving")) return;
-    briefing = false;
-    briefTimers.forEach(clearTimeout); briefTimers = [];
-    Sfx.swoosh(1);
-    intro.classList.add("leaving");
-    document.body.classList.remove("intro-on");
-    setTimeout(function () { intro.hidden = true; }, dur(760));
-    startSite();
-  }
-  $("briefSkip").addEventListener("click", function (e) { e.stopPropagation(); finishBrief(); });
-
-  var drag = null;
-  intro.addEventListener("pointerdown", function (e) { drag = { y: e.clientY, dy: 0 }; });
-  intro.addEventListener("pointermove", function (e) {
-    if (!drag || entered) return;
-    drag.dy = Math.min(0, e.clientY - drag.y);
-    introInner.style.transform = "translateY(" + (drag.dy * .4) + "px)";
-  });
-  intro.addEventListener("pointerup", function () {
-    if (!drag) return;
-    var dy = drag.dy; drag = null;
-    introInner.style.transform = "";
-    if (briefing) { if (dy < -50) finishBrief(); return; }
-    if (dy < -50 || Math.abs(dy) < 8) enter();
-  });
-  intro.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > 12 && !entered) enter(); }, { passive: true });
-  document.addEventListener("keydown", function (e) {
-    if (!entered && ["Enter", " ", "ArrowUp", "ArrowDown", "PageDown"].indexOf(e.key) !== -1) { e.preventDefault(); enter(); }
-    else if (briefing && ["Enter", "Escape", " "].indexOf(e.key) !== -1) { e.preventDefault(); finishBrief(); }
-  });
-
+  /* The start screen and Rumi's brief now live on the front door (lock.html,
+     js/lock.js). The board starts straight away: Rumi leaps in onto Stage 1. */
   function startSite() {
     fit();
     drawIn();
@@ -1579,7 +1432,7 @@
   walker.place();
   fit();
   applyGuide();
-  if (/[?&]enter\b/.test(location.search)) { intro.hidden = true; document.body.classList.remove("intro-on"); entered = true; startSite(); }
+  startSite();
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

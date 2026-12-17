@@ -44,8 +44,11 @@
     /* angry: arched back, head low, ears flat, tail straight up */
     angry: pose({ hx: -10.5, hy: -18.2, sx: 10, sy: -16.4, arch: 5.6, rh: 6.2, rs: 6.2, hdx: 7.6, hdy: -4.6, hr: 10, tb: -84, tc: 3, ts: 4, ear: -30 }),
     /* the stunt: a full split across a gap, front paws on one box, hind paws on the other */
-    split: pose({ hx: -14.5, hy: -13.4, sx: 14.5, sy: -14.2, arch: .2, rh: 5.8, rs: 6, hdx: 4.5, hdy: -8.6, hr: -5, tb: -96, tc: 12, ts: 9, ear: 6 })
+    split: pose({ hx: -14.5, hy: -13.4, sx: 14.5, sy: -14.2, arch: .2, rh: 5.8, rs: 6, hdx: 4.5, hdy: -8.6, hr: -5, tb: -96, tc: 12, ts: 9, ear: 6 }),
+    /* the lock screen: standing, leaning forward a little, kicking the box with a hind paw */
+    kick: pose({ hx: -11, hy: -16.2, sx: 11.4, sy: -15.2, arch: .6, hdx: 7.6, hdy: -6.6, hr: 4, tb: -128, tc: 7, ts: 10, ear: 3 })
   };
+  var KICK_T = .56; /* seconds per kick */
 
   var TAIL_N = 7, TAIL_SEG = 3.35;
   var uid = 0;
@@ -164,6 +167,7 @@
     if (state === "loaf") this.sleep = 0;
     this.state = state;
     this.stateT = 0;
+    this._kickN = -1;
   };
   Cat.prototype.squash = function (v) { this.sqV += v; };
   Cat.prototype.say = function () { this.talk = 1.1; };
@@ -182,6 +186,7 @@
     var s = this, c = s.cur, P = POSES[s.state] || STAND;
     s.t += dt; s.stateT = (s.stateT || 0) + dt;
     var a = damp(s.state === "air" ? 15 : s.state === "tap" ? 18 : 9, dt);
+    var kickC = s.stateT / KICK_T, kickP = kickC - Math.floor(kickC);
     for (var k in P) c[k] += (P[k] - c[k]) * a;
 
     /* gait */
@@ -259,11 +264,16 @@
       var up = s.stateT < .14;
       T.fn = up ? { x: F.x + 7, y: F.y + 2.5 } : { x: F.x + 9.5, y: 0 };
     }
+    if (s.state === "kick") {
+      /* hind paw draws back and up, then stamps down; onKick fires on each stamp */
+      T.hn = kickP < .55 ? { x: B.x - 10, y: -8.5 } : { x: B.x - 1.6, y: 0 };
+      if (kickP >= .55 && s._kickN !== Math.floor(kickC)) { s._kickN = Math.floor(kickC); if (s.onKick) s.onKick(); }
+    }
     if (s.state === "excited") {
       T = { fn: { x: F.x + 1.5, y: -s.hop * .25 }, ff: { x: F.x + 2.6, y: -s.hop * .2 }, hn: { x: B.x - .5, y: -s.hop * .2 }, hf: { x: B.x + .5, y: 0 } };
     }
     if (!s.paws) s.paws = { fn: T.fn, ff: T.ff, hn: T.hn, hf: T.hf };
-    var pr = damp(g > .5 ? 60 : s.state === "air" ? 16 : s.state === "tap" ? 30 : 12, dt);
+    var pr = damp(g > .5 ? 60 : s.state === "air" ? 16 : s.state === "tap" || s.state === "kick" ? 30 : 12, dt);
     ["fn", "ff", "hn", "hf"].forEach(function (k) {
       var p = s.paws[k];
       s.paws[k] = { x: p.x + (T[k].x - p.x) * pr, y: p.y + (T[k].y - p.y) * pr };
