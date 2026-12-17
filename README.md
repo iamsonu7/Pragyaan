@@ -36,6 +36,8 @@ Rumi is the little blue kitten who guides you. She enters on the start screen, t
 
 Sounds: Rumi has no voice; her lines are text only. Small effects are synthesised in `js/sound.js` (no audio files): button ticks, view swooshes, a pop when her speech bubble appears, a whoosh when she jumps and a pat when she lands, a soft tick when you hover a stage, a chime for a ticked task (a little fanfare when all are done), a paper sound for PDFs, and a bass drop when her shades go on in the intro. The **Sound** switch in the sidebar mutes them (remembered per browser).
 
+Angry mood: poke Rumi 4 times quickly, or send her to 6 places within a few seconds, and she snaps. She arches her back, flattens her ears, puffs her tail, plays `sounds/car.mp3` and rants for a moment (`guide.angry`, `guide.angryMove`), then calms down (`guide.calm`). To swap the sound, replace `sounds/car.mp3` and bump `VERSION` in `sw.js`.
+
 After the start screen, Rumi leaps into a split across two boxes, puts on her shades, and introduces herself as Baddie Rumi (the only place that name is used) with rolling captions (`guide.brief` in `content.js`, one caption per line). Click anywhere, press Enter or press **skip** to go straight to the board. Write `{name}` in any of her lines to use the leader's name (`meta.leader`).
 
 Start screen photo: put it at `img/intro.jpg`.
@@ -60,7 +62,8 @@ css/style.css     style (soft UI, white and blues) + PDF print styles
 js/content.js     ALL content
 js/art.js         icons and the PDF cover drawing
 js/rumi.js        Rumi the kitten: drawing, poses, gait
-js/sound.js       soft UI sound effects (no audio files)
+js/sound.js       sound effects (synthesised, plus files in sounds/)
+sounds/car.mp3    Rumi's angry sound (supplied by the owner)
 js/app.js         start screen, map, Rumi's routes and jumps, zoom, panels, PDFs
 img/intro.jpg     start-screen photo (add your own; hidden if missing)
 sw.js             offline cache (only used when served over http/https)

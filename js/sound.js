@@ -3,7 +3,8 @@
    works offline and from disk. Kept quiet on purpose: a faint "shh" tick for
    buttons, swooshes for views, chimes for tasks, little jump and landing
    sounds for Rumi, and a few one-offs (PDF paper, the intro shades drop).
-   Rumi has no voice: her lines are text only. */
+   Rumi has no voice: her lines are text only. One supplied file lives in
+   sounds/: car.mp3 plays when she gets angry. */
 (function () {
   "use strict";
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -172,14 +173,35 @@
   /* blocks pop up for the stunt */
   function thunk() { if (!ready()) return; var t = ctx.currentTime; tone(t, 300, 160, .1, .07); pat(.1); }
 
+
+  /* Sounds the owner supplied, played as plain audio files (works from disk).
+     angry: Rumi loses her temper. */
+  var FILES = { angry: { src: "sounds/car.mp3", vol: .55 } };
+  var clips = {};
+  function clip(name) {
+    var c = FILES[name];
+    if (!c) return null;
+    if (!clips[name]) { clips[name] = new Audio(c.src); clips[name].preload = "auto"; clips[name].volume = c.vol; }
+    return clips[name];
+  }
+  function play(name) {
+    if (!on) return;
+    var a = clip(name);
+    if (!a) return;
+    try { a.currentTime = 0; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  }
+  function stopClip(name) { var a = clips[name]; if (a) { a.pause(); a.currentTime = 0; } }
+  /* warm the file up after the first tap so it plays instantly later */
+  window.addEventListener("pointerdown", function warm() { window.removeEventListener("pointerdown", warm, true); clip("angry"); }, true);
+
   window.Sfx = {
     tick: tick, swoosh: swoosh, pop: pop, pat: pat, blip: blip, hop: hop, land: land, hover: hover,
-    chime: chime, fanfare: fanfare, paper: paper, sparkle: sparkle, drop: drop, thunk: thunk,
+    chime: chime, fanfare: fanfare, angry: function () { play("angry"); }, stopClip: stopClip, paper: paper, sparkle: sparkle, drop: drop, thunk: thunk,
     get on() { return on; },
     set: function (v) {
       on = !!v;
       try { localStorage.setItem("pragyan.sound", on ? "1" : "0"); } catch (e) {}
-      if (on) { unlock(); setTimeout(function () { pop(true); }, 60); }
+      if (on) { unlock(); setTimeout(function () { pop(true); }, 60); } else stopClip("angry");
     }
   };
 })();

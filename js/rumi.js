@@ -41,6 +41,8 @@
     air: pose({ hx: -13.5, hy: -16, sx: 13.5, sy: -16, arch: -1.6, rh: 5.8, rs: 6, hdx: 8.5, hdy: -6, tb: -178, tc: 1, ts: 2, ear: -8 }),
     loaf: pose({ hx: -9, hy: -6.6, sx: 8, sy: -7, arch: 1.6, rh: 6.6, rs: 6.4, hdx: 7, hdy: -3.8, hr: 9, tb: -215, tc: -30, ts: 1, ear: -4 }),
     excited: pose({ hdy: -8, hr: -6, tb: -98, tc: 6, ts: 11, ear: 8 }),
+    /* angry: arched back, head low, ears flat, tail straight up */
+    angry: pose({ hx: -10.5, hy: -18.2, sx: 10, sy: -16.4, arch: 5.6, rh: 6.2, rs: 6.2, hdx: 7.6, hdy: -4.6, hr: 10, tb: -84, tc: 3, ts: 4, ear: -30 }),
     /* the stunt: a full split across a gap, front paws on one box, hind paws on the other */
     split: pose({ hx: -14.5, hy: -13.4, sx: 14.5, sy: -14.2, arch: .2, rh: 5.8, rs: 6, hdx: 4.5, hdy: -8.6, hr: -5, tb: -96, tc: 12, ts: 9, ear: 6 })
   };
@@ -70,6 +72,7 @@
     s.tapPhase = 0;
     s.expr = null;
     s.shades = false; s.shadesY = -16;
+    s.angAmt = 0;
     s.tail = []; for (var i = 0; i < TAIL_N; i++) s.tail.push(s.cur.tb + s.cur.tc * i);
     s.paws = null;
     s.shadow = 1;
@@ -124,6 +127,7 @@
     s.hiR = mk("circle", { cx: 6.1, cy: -.9, r: .8, fill: "#fff" }, s.eyes);
     s.hiL2 = mk("circle", { cx: -3, cy: 1.1, r: .38, fill: "#fff", opacity: .8 }, s.eyes);
     s.hiR2 = mk("circle", { cx: 4.8, cy: 1.1, r: .36, fill: "#fff", opacity: .8 }, s.eyes);
+    s.brows = mk("path", { d: "M -5 -3.4 L -.6 -1.9 M 7.8 -3.4 L 3.6 -1.9", fill: "none", stroke: COL.eye, "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0 }, H);
     s.happy = mk("path", { d: "M -4.4 .9 Q -2.4 -1.9 -.4 .9 M 3.5 .9 Q 5.4 -1.9 7.3 .9", fill: "none", stroke: COL.eye, "stroke-width": 1.25, "stroke-linecap": "round" }, H);
     s.closed = mk("path", { d: "M -4.4 .6 Q -2.4 1.9 -.4 .6 M 3.5 .6 Q 5.4 1.9 7.3 .6", fill: "none", stroke: COL.eye, "stroke-width": 1.1, "stroke-linecap": "round" }, H);
     mk("path", { d: "M .7 2.5 Q 1.6 1.9 2.5 2.5 Q 1.6 3.6 .7 2.5 Z", fill: COL.nose }, H);
@@ -138,6 +142,7 @@
     s.zz = [];
     for (var i = 0; i < 3; i++) s.zz.push(mk("text", { "font-size": 5 + i, "font-weight": 800, fill: "#5f8ee8", "font-family": "system-ui, sans-serif", opacity: 0 }, svg));
     s.zz.forEach(function (z) { z.textContent = "z"; });
+    s.vein = mk("path", { d: "M -3 -1 Q -1 -1 -1 -3 M 1 -3 Q 1 -1 3 -1 M 3 1 Q 1 1 1 3 M -1 3 Q -1 1 -3 1", fill: "none", stroke: "#ff4d6d", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0 }, svg);
     s.hearts = [];
     for (i = 0; i < 3; i++) s.hearts.push(mk("path", { d: "M0 1.4 C-2.6 -.6 -1.6 -3 0 -1.6 C1.6 -3 2.6 -.6 0 1.4 Z", fill: "#ff7aa6", opacity: 0 }, svg));
 
@@ -188,6 +193,7 @@
     var breath = Math.sin(s.t * 2.3) * .28 * (1 - g);
     sy += breath; hy += breath * .4;
     if (s.state === "pounce") hx += Math.sin(s.t * 24) * .95;
+    if (s.state === "angry" && s.stateT < .5) { var sh = Math.sin(s.t * 46) * .7 * (1 - s.stateT * 2); hx += sh; sx += sh; }
     var sitLike = s.state === "sit" || s.state === "groom" || s.state === "excited";
 
     /* body */
@@ -265,7 +271,7 @@
     drawLeg(s.lHN, s.pHN, B, s.paws.hn, 7.6 * hl, 8.2 * hl, hs);
 
     /* tail: each segment chases its target with more lag toward the tip */
-    var sway = c.ts * (s.state === "excited" ? 1 : 1), swf = s.state === "excited" ? 9 : s.state === "pounce" ? 12 : moving ? 5 : 1.6;
+    var sway = c.ts * (s.state === "angry" ? 2.2 : 1), swf = s.state === "excited" ? 9 : s.state === "pounce" ? 12 : s.state === "angry" ? 7 : moving ? 5 : 1.6;
     var px = hx - rh * .86 + ux * -.5, py = hy - rh * .3;
     if (sitLike || s.state === "loaf") { px = hx - rh * .7; py = hy + rh * .55; }
     var pts = [[px, py]];
@@ -287,6 +293,8 @@
       return d + " L" + f(l[0]) + " " + f(l[1]);
     }
     s.tailP.setAttribute("d", smooth(pts, 0));
+    s.tailP.setAttribute("stroke-width", f(3.5 + 2.2 * s.angAmt));
+    s.tailTip.setAttribute("stroke-width", f(3.3 + 2.2 * s.angAmt));
     s.tailTip.setAttribute("d", smooth(pts, TAIL_N - 2));
 
     /* head, eyes, ears */
@@ -303,7 +311,12 @@
     s.blink = Math.max(0, s.blink - dt);
     var bl = s.blink > 0 ? Math.max(.08, Math.abs(s.blink - .065) / .065) : 1;
     var expr = s.expr || (s.state === "loaf" ? "closed" : s.state === "excited" ? "happy" : s.state === "groom" ? "closed" : "open");
-    s.eyeL.setAttribute("ry", f(2.75 * bl)); s.eyeR.setAttribute("ry", f(2.65 * bl));
+    s.angAmt += ((s.state === "angry" ? 1 : 0) - s.angAmt) * damp(8, dt);
+    var squint = 1 - .5 * s.angAmt;
+    s.eyeL.setAttribute("ry", f(2.75 * bl * squint)); s.eyeR.setAttribute("ry", f(2.65 * bl * squint));
+    s.brows.setAttribute("opacity", f(s.angAmt));
+    s.vein.setAttribute("opacity", f(s.angAmt * (.75 + .25 * Math.sin(s.t * 14))));
+    s.vein.setAttribute("transform", "translate(" + f(s.fc * 10) + " -30) scale(" + f(1 + .12 * Math.sin(s.t * 14)) + ")");
     s.eyes.setAttribute("opacity", expr === "open" ? 1 : 0);
     s.happy.setAttribute("opacity", expr === "happy" ? 1 : 0);
     s.closed.setAttribute("opacity", expr === "closed" ? 1 : 0);

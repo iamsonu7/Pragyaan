@@ -1231,6 +1231,20 @@ about a minute. Export as PDF with the contact number on every page.`
       "utha le re baba... or finish this one.",
       "{name}, this one. come on."
     ],
+    /* angry mood: poke her too much, or drag her around the map too fast */
+    angry: [
+      "bro. stop poking me.",
+      "touch me one more time. i dare you.",
+      "kya hai?! i'm working here.",
+      "shit, chill. i'm a cat, not a button.",
+      "mood off. don't talk to me."
+    ],
+    angryMove: [
+      "stop dragging me around, damn it.",
+      "i'm not your uber. chill.",
+      "bas! one place at a time."
+    ],
+    calm: ["okay. i'm fine. we're fine.", "...sorry. hangry.", "fine. back to work."],
     wake: "huh? i'm up. damn.",
     taskDone: ["nice. {left} to go.", "done! {left} left. kya baat hai.", "holy shit, progress.", "proud of you, {name}. {left} left."],
     allDone: "all done?! fuck yeah. treats now.",

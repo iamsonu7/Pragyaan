@@ -346,7 +346,7 @@
      them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
-  var Sfx = window.Sfx || { blip: function () {}, hop: function () {}, land: function () {}, hover: function () {}, chime: function () {}, fanfare: function () {}, paper: function () {}, sparkle: function () {}, drop: function () {}, thunk: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
+  var Sfx = window.Sfx || { angry: function () {}, blip: function () {}, hop: function () {}, land: function () {}, hover: function () {}, chime: function () {}, fanfare: function () {}, paper: function () {}, sparkle: function () {}, drop: function () {}, thunk: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
   var KK = window.Rumi.K;
   function fill(str) { return String(str).replace(/\{name\}/g, C.meta.leader || "boss").replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
   var guideOn = store.get("pragyan.guide") !== "0";
@@ -407,6 +407,30 @@
       else if (r < .7) { cat.say(); cat.talk = .7; cat.expr = "closed"; cat._act = { t: .7 }; }
       else { cat.squash(.06); cat._act = { t: .4 }; }
     }
+  }
+
+  /* --- angry mood ---
+     Poke her 4 times in 2.5 s, or send her 6 places in 4 s, and she snaps.
+     Arched back, ears flat, the owner's car sound, a short rant, then calm. */
+  function Temper(n, win) { this.n = n; this.win = win; this.hits = []; this.last = -1e9; }
+  Temper.prototype.hit = function () {
+    var now = Date.now(), w = this.win;
+    this.hits = this.hits.filter(function (t) { return now - t < w; });
+    this.hits.push(now);
+    if (this.hits.length >= this.n && now - this.last > 9000) { this.last = now; this.hits = []; return true; }
+    return false;
+  };
+  function getAngry(cat, bubble, lines, onCalm) {
+    cat._act = null; cat.expr = null;
+    cat.set("angry");
+    cat.squash(.16);
+    Sfx.angry();
+    if (guideOn) { cat.say(); bubble.say(pick(lines), 3000); }
+    setTimeout(function () {
+      if (cat.state === "angry") cat.set("sit");
+      if (guideOn && Math.random() < .7) { cat.say(); bubble.say(pick(G.calm)); }
+      if (onCalm) onCalm();
+    }, 3400);
   }
 
   /* --- platforms and jump routes --- */
@@ -513,6 +537,8 @@
       e.stopPropagation();
       touch();
       w.wake();
+      if (w.cat.state === "angry") { w.cat.squash(.1); return; }
+      if (w.poke.hit()) { w.plan = []; w.act = null; w.onArrive = null; w.sulking = true; getAngry(w.cat, w.bubble, G.angry, function () { w.sulking = false; }); return; }
       if (w.act) return;
       w.cat.set("excited");
       Sfx.sparkle();
@@ -521,8 +547,15 @@
       w.bubble.say(tip);
       setTimeout(function () { if (!w.act && w.cat.state === "excited") w.cat.set("sit"); }, 900);
     });
+    w.poke = new Temper(4, 2500);
+    w.drag = new Temper(6, 4000);
+    w.sulking = false;
     w.cat.beforeUpdate = function (dt) { w.update(dt); };
   }
+  Walker.prototype.snap = function () {
+    var w = this;
+    getAngry(w.cat, w.bubble, G.angryMove, function () { w.sulking = false; });
+  };
   Walker.prototype.place = function () {
     this.wrap.style.transform = "translate(" + (this.x * scale - 34 * KK).toFixed(1) + "px," + (this.y * scale - 46 * KK).toFixed(1) + "px)";
     var vw = viewport.clientWidth, px = this.x * scale;
@@ -612,6 +645,7 @@
       }
     } else {
       /* arrived and idle */
+      if (w.madLater) { w.madLater = false; w.snap(); }
       if (w.onArrive) { var cb = w.onArrive; w.onArrive = null; cb(); }
       else if (cat.state === "walk" || cat.state === "run" || cat.state === "crouch") { cat.set("stand"); w.standT = 0; }
       if (cat.state === "stand") { w.standT = (w.standT || 0) + dt; if (w.standT > .55) cat.set("sit"); }
@@ -661,7 +695,10 @@
     lookAt(dockCat, r.left + r.width / 2, r.top + 8, dt, true);
     idleLife(dockCat, dt, dockCat.state === "sit" || dockCat.state === "groom");
   };
+  var dockPoke = new Temper(4, 2500);
   dockCat.el.addEventListener("click", function () {
+    if (dockCat.state === "angry") { dockCat.squash(.1); return; }
+    if (dockPoke.hit()) { getAngry(dockCat, dockBubble, G.angry); return; }
     var tip = pick(G.tips); Sfx.sparkle(); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip);
     setTimeout(function () { dockCat.set("sit"); }, 900);
   });
@@ -878,6 +915,14 @@
     if (e.target.closest(".node") || e.target.closest(".rumi")) return;
     touch();
     if (!walker || !guideOn || seq || !walker.started) return;
+    /* while she sulks she won't move; drag her around too fast and she snaps */
+    if (walker.sulking) { walker.cat.squash(.1); return; }
+    if (walker.drag.hit()) {
+      walker.plan = []; walker.onArrive = null; walker.sulking = true;
+      if (walker.act && walker.act.type === "jump") walker.madLater = true; /* snap once she lands */
+      else { walker.act = null; walker.v = 0; walker.snap(); }
+      return;
+    }
     var r = map.getBoundingClientRect();
     var t = surfaceAt((e.clientX - r.left) / scale, (e.clientY - r.top) / scale);
     walker.bubble.hide();
