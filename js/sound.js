@@ -1,8 +1,8 @@
 /* Pragyan 2026 · Sponsorship Board · sounds.
    Everything is made live with Web Audio, so there are no sound files and it
-   works offline and from disk. Rumi's lines are spoken with the browser's
-   speech engine. UI sounds are kept quiet: a faint "shh" tick for buttons,
-   a soft swoosh when views open. */
+   works offline and from disk. Kept quiet on purpose: a faint "shh" tick for
+   buttons, a soft swoosh when views open, a pop for ticks, a soft paw pat.
+   Rumi has no voice: her lines are text only. */
 (function () {
   "use strict";
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -39,64 +39,6 @@
     s.start(t, rnd(0, .5), dur + .05);
     return s;
   }
-
-  /* Rumi's voice: her lines read aloud by the browser's own speech engine
-     (works offline on most devices). We pick the most natural, light
-     English voice the device has and lift the pitch a little for a cute,
-     young sound. Lines are pre-written; nothing is generated. */
-  var synth = window.speechSynthesis || null, voice = null;
-  var VOICE_PREFS = [
-    /(Aria|Jenny|Ana|Michelle|Emma|Ava|Sonia|Libby|Neerja).*(Online|Natural)/i, /* Edge natural voices */
-    /Google UK English Female/i, /Google US English/i,
-    /^(Samantha|Karen|Moira|Tessa|Serena|Veena|Fiona)\b/i,                 /* Apple */
-    /Zira|Heera|Hazel|Susan/i,                                              /* Windows */
-    /female/i
-  ];
-  function pickVoice() {
-    if (!synth) return;
-    var vs = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
-    if (!vs.length) return;
-    for (var i = 0; i < VOICE_PREFS.length; i++) {
-      var m = vs.filter(function (v) { return VOICE_PREFS[i].test(v.name); })[0];
-      if (m) { voice = m; return; }
-    }
-    voice = vs[0];
-  }
-  if (synth) {
-    pickVoice();
-    if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
-    else synth.onvoiceschanged = pickVoice;
-  }
-  function natural() { return voice && /Online|Natural/i.test(voice.name); }
-  function speakable(text) {
-    return String(text)
-      .replace(/\*\*|`|\[VERIFY\]|TO-DO/g, "")
-      .replace(/\.\.\./g, ",")
-      .replace(/(^|\s)pdf\b/gi, "$1P D F")
-      .replace(/\bi'm\b/gi, "I'm").replace(/\bi\b/g, "I")
-      .trim();
-  }
-  var speakTimer = null;
-  function speak(text, onTalk) {
-    if (!on || !synth || !text) return 0;
-    var t = speakable(text);
-    if (!t) return 0;
-    synth.cancel();
-    clearInterval(speakTimer);
-    var u = new SpeechSynthesisUtterance(t);
-    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-IN";
-    /* natural voices crackle if pushed too far, so lift them less */
-    u.pitch = natural() ? 1.25 : 1.55;
-    u.rate = natural() ? 1.06 : 1.1;
-    u.volume = .9;
-    if (onTalk) {
-      u.onstart = function () { onTalk(); speakTimer = setInterval(onTalk, 250); };
-      u.onend = u.onerror = function () { clearInterval(speakTimer); };
-    }
-    synth.speak(u);
-    return t.length;
-  }
-  function hush() { if (synth) synth.cancel(); clearInterval(speakTimer); }
 
   /* A faint "shh" tick for buttons */
   function tick() {
@@ -158,12 +100,12 @@
   }
 
   window.Sfx = {
-    speak: speak, hush: hush, tick: tick, swoosh: swoosh, pop: pop, pat: pat,
+    tick: tick, swoosh: swoosh, pop: pop, pat: pat,
     get on() { return on; },
     set: function (v) {
       on = !!v;
       try { localStorage.setItem("pragyan.sound", on ? "1" : "0"); } catch (e) {}
-      if (on) { unlock(); setTimeout(function () { speak("yay, sound!"); }, 60); } else hush();
+      if (on) { unlock(); setTimeout(function () { pop(true); }, 60); }
     }
   };
 })();

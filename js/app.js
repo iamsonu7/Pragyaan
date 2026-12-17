@@ -346,17 +346,12 @@
      them and climbs only by jumping; routes are planned, never flown.
      --------------------------------------------------------------- */
   var G = C.guide;
-  var Sfx = window.Sfx || { speak: function () {}, hush: function () {}, tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
+  var Sfx = window.Sfx || { tick: function () {}, swoosh: function () {}, pop: function () {}, pat: function () {}, on: false, set: function () {} };
   var KK = window.Rumi.K;
-  function fill(str) { return String(str).replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
+  function fill(str) { return String(str).replace(/\{name\}/g, C.meta.leader || "boss").replace(/\{days\}/g, daysLeft()).replace(/\{left\}/g, openCount()); }
   var guideOn = store.get("pragyan.guide") !== "0";
   var mouse = { x: -1e4, y: -1e4 };
   document.addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-
-  /* speak a line aloud and keep her mouth moving while she talks */
-  function voice(cat, text) {
-    Sfx.speak(fill(text), function () { cat.talk = Math.max(cat.talk, .35); });
-  }
 
   function Bubble(host) {
     var el = document.createElement("div");
@@ -522,7 +517,6 @@
       w.cat.say();
       var tip = pick(G.tips);
       w.bubble.say(tip);
-      voice(w.cat, tip);
       setTimeout(function () { if (!w.act && w.cat.state === "excited") w.cat.set("sit"); }, 900);
     });
     w.cat.beforeUpdate = function (dt) { w.update(dt); };
@@ -533,7 +527,7 @@
     this.bubble.el.classList.toggle("edge-l", px < 90);
     this.bubble.el.classList.toggle("edge-r", px > vw - 90);
   };
-  Walker.prototype.say = function (t) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); voice(this.cat, t); };
+  Walker.prototype.say = function (t) { if (!guideOn) return; this.cat.say(); this.bubble.say(t); };
   Walker.prototype.wake = function () {
     this.calm = 0; this.nudges = 0;
     if (this.sleeping) { this.sleeping = false; this.cat.set("sit"); this.cat.squash(.12); this.say(G.wake); }
@@ -665,10 +659,10 @@
     idleLife(dockCat, dt, dockCat.state === "sit" || dockCat.state === "groom");
   };
   dockCat.el.addEventListener("click", function () {
-    var tip = pick(G.tips); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip); voice(dockCat, tip);
+    var tip = pick(G.tips); dockCat.set("excited"); dockCat.say(); dockBubble.say(tip);
     setTimeout(function () { dockCat.set("sit"); }, 900);
   });
-  function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); voice(dockCat, text); }
+  function sayDock(text) { if (!guideOn) return; dockCat.say(); dockBubble.say(text); }
   function showDock(on) {
     if (!guideOn) { dock.hidden = true; return; }
     var was = !dock.hidden;
@@ -1302,25 +1296,71 @@
     introBubble.el.classList.toggle("edge-r", r.right + 170 > window.innerWidth);
   }
   window.addEventListener("resize", introSide);
-  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); voice(introCat, G.intro); } }, dur(900));
+  setTimeout(function () { if (!entered) { introSide(); introCat.say(); introBubble.say(G.intro, 60000); } }, dur(900));
 
-  var entered = false;
+  var entered = false, briefing = false, briefTimers = [];
   function enter() {
     if (entered) return;
     entered = true;
     introCat._act = null; introCat.expr = null;
     introCat.set("excited");
     introCat.say();
-    voice(introCat, G.introGo);
-    setTimeout(function () { Sfx.swoosh(1); }, dur(820));
     introBubble.say(G.introGo, 2000);
-    setTimeout(function () {
-      intro.classList.add("leaving");
-      document.body.classList.remove("intro-on");
-      setTimeout(function () { intro.hidden = true; }, dur(760));
-      startSite();
-    }, dur(850));
+    later(function () { if (G.brief && G.brief.length) startBrief(); else finishBrief(); }, dur(1150));
   }
+  function later(fn, ms) { briefTimers.push(setTimeout(fn, ms)); }
+
+  /* Rumi sits in the middle and tells you what this is, as captions */
+  var briefEl = $("introBrief"), capsEl = $("captions");
+  $("briefSkip").textContent = G.briefSkip || "skip";
+  function startBrief() {
+    briefing = true;
+    introBubble.hide();
+    intro.classList.add("briefing");
+    Sfx.swoosh(1);
+    later(function () {
+      titleWrap.hidden = true;
+      $("introGo").hidden = true;
+      $("briefStage").appendChild(introSeat);
+      introCat.set("sit"); introCat.facing = 1;
+      briefEl.hidden = false;
+      requestAnimationFrame(function () { briefEl.classList.add("in"); });
+      later(function () { caption(0); }, dur(600));
+    }, dur(430));
+  }
+  function caption(i) {
+    if (!briefing) return;
+    var lines = G.brief;
+    if (i >= lines.length) { later(finishBrief, dur(1500)); return; }
+    var words = fill(lines[i]).split(/\s+/);
+    var old = capsEl.querySelectorAll(".cap");
+    old.forEach(function (c, k) { c.classList.add("old"); if (k < old.length - 1) c.classList.add("gone"); });
+    setTimeout(function () { capsEl.querySelectorAll(".cap.gone").forEach(function (c) { c.remove(); }); }, 500);
+    var line = document.createElement("div");
+    line.className = "cap";
+    line.innerHTML = words.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join(" ");
+    capsEl.appendChild(line);
+    var spans = line.querySelectorAll("span"), step = reduceMotion.matches ? 0 : 230;
+    spans.forEach(function (sp, k) { later(function () { sp.classList.add("on"); }, k * step + 20); });
+    introCat.talk = Math.max(introCat.talk, (words.length * step) / 1000 + .2);
+    if (i === 0 || i === lines.length - 1) {
+      introCat.set("excited");
+      later(function () { if (briefing) introCat.set("sit"); }, 900);
+    }
+    later(function () { caption(i + 1); }, words.length * (step || 330) + 520);
+  }
+  function finishBrief() {
+    if (!entered || intro.classList.contains("leaving")) return;
+    briefing = false;
+    briefTimers.forEach(clearTimeout); briefTimers = [];
+    Sfx.swoosh(1);
+    intro.classList.add("leaving");
+    document.body.classList.remove("intro-on");
+    setTimeout(function () { intro.hidden = true; }, dur(760));
+    startSite();
+  }
+  $("briefSkip").addEventListener("click", function (e) { e.stopPropagation(); finishBrief(); });
+
   var drag = null;
   intro.addEventListener("pointerdown", function (e) { drag = { y: e.clientY, dy: 0 }; });
   intro.addEventListener("pointermove", function (e) {
@@ -1332,11 +1372,13 @@
     if (!drag) return;
     var dy = drag.dy; drag = null;
     introInner.style.transform = "";
+    if (briefing) { if (dy < -50) finishBrief(); return; }
     if (dy < -50 || Math.abs(dy) < 8) enter();
   });
-  intro.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > 12) enter(); }, { passive: true });
+  intro.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > 12 && !entered) enter(); }, { passive: true });
   document.addEventListener("keydown", function (e) {
     if (!entered && ["Enter", " ", "ArrowUp", "ArrowDown", "PageDown"].indexOf(e.key) !== -1) { e.preventDefault(); enter(); }
+    else if (briefing && ["Enter", "Escape", " "].indexOf(e.key) !== -1) { e.preventDefault(); finishBrief(); }
   });
 
   function startSite() {

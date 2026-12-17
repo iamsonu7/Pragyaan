@@ -34,7 +34,9 @@ The positions of the boxes on the map are in `js/app.js` (`LAYOUT`). Colours are
 
 Rumi is the little blue kitten who guides you. She enters on the start screen, then walks and jumps across the tops of the stage boxes. She never flies: if you move a box in `LAYOUT`, her jump routes are worked out again on load, and a jump whose arc would hit a box is never used. Click anywhere on the map and she goes there. Click a stage and she runs over, paws it, and it opens. Turn her off with the switch at the bottom of the sidebar.
 
-Voice and sounds: Rumi reads her lines aloud using the browser's built-in speech voice (it picks the most natural English voice on the device and raises the pitch a little). Buttons make a faint tick and views a soft swoosh; these are synthesised in `js/sound.js`, so there are no audio files. Use the **Sound** switch in the sidebar to mute it all (remembered per browser). Browsers only allow sound after your first click, so her first line on the start screen is silent; she speaks from the click on. The voice depends on the device: Edge on Windows has the most natural ones.
+Sounds: Rumi has no voice; her lines are text only. Buttons make a faint tick, views a soft swoosh and ticked tasks a pop, all synthesised in `js/sound.js` (no audio files). The **Sound** switch in the sidebar mutes them (remembered per browser).
+
+After the start screen, Rumi sits in the middle and gives a short brief as rolling captions (`guide.brief` in `content.js`, one caption per line). Click anywhere, press Enter or press **skip** to go straight to the board. Write `{name}` in any of her lines to use the leader's name (`meta.leader`).
 
 Start screen photo: put it at `img/intro.jpg`.
 
@@ -58,7 +60,7 @@ css/style.css     style (soft UI, white and blues) + PDF print styles
 js/content.js     ALL content
 js/art.js         icons and the PDF cover drawing
 js/rumi.js        Rumi the kitten: drawing, poses, gait
-js/sound.js       Rumi's spoken voice and the soft button sounds (no audio files)
+js/sound.js       soft UI sound effects (no audio files)
 js/app.js         start screen, map, Rumi's routes and jumps, zoom, panels, PDFs
 img/intro.jpg     start-screen photo (add your own; hidden if missing)
 sw.js             offline cache (only used when served over http/https)

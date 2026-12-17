@@ -175,6 +175,97 @@ a { color: inherit; }
 .chev-up i + i { opacity: .45; }
 @keyframes nudgeUp { 0%, 100% { transform: translateY(3px); } 50% { transform: translateY(-4px); } }
 body.intro-on .app { filter: blur(3px); }
+/* The brief: Rumi sits in the middle, captions roll up under her */
+.intro.briefing .intro-title-wrap, .intro.briefing .intro-go { animation: introOut 420ms var(--ease-io) forwards; pointer-events: none; }
+@keyframes introOut { to { opacity: 0; transform: translateY(-26px) scale(.94); } }
+.intro.briefing .intro-photo { display: none; }
+.intro-brief {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  opacity: 0;
+  transform: translateY(26px) scale(.96);
+  transition: opacity 520ms var(--ease), transform 620ms var(--spring);
+}
+.intro-brief.in { opacity: 1; transform: none; }
+.brief-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(620px, 88vw);
+  padding: 26px 30px 30px;
+  border-radius: 34px;
+  background: var(--bg-2);
+  box-shadow: var(--raise-l);
+}
+.brief-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 150px;
+}
+.brief-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 170px;
+  height: 14px;
+  margin-left: -85px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fff, var(--surface-2));
+  box-shadow: var(--raise-s);
+}
+.brief-stage .intro-seat {
+  position: relative;
+  right: auto;
+  top: auto;
+  z-index: 1;
+  margin-bottom: 4px;
+  font-size: 15px;
+  transform: scale(2.7);
+  transform-origin: 50% 34px;
+}
+.captions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 5.4em;
+  margin-top: 24px;
+  overflow: hidden;
+  font-size: clamp(17px, 2.3vw, 22px);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  text-align: center;
+  color: var(--text);
+}
+.cap { padding: .15em 0; transition: opacity 420ms var(--ease), transform 420ms var(--ease), font-size 420ms var(--ease); }
+.cap span { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(3px); transition: opacity 260ms var(--ease), transform 320ms var(--spring), filter 260ms var(--ease); }
+.cap span.on { opacity: 1; transform: none; filter: none; }
+.cap.old { opacity: .38; font-size: .82em; }
+.cap.gone { opacity: 0; transform: translateY(-.6em); }
+.brief-skip {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--bg-2);
+  box-shadow: var(--raise-s);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.brief-skip:hover { color: rgb(var(--brand)); }
+.brief-skip:active { box-shadow: var(--sink-s); }
+
 
 /* ---------- Shell ---------- */
 .app {

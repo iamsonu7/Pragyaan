@@ -1154,61 +1154,86 @@ about a minute. Export as PDF with the contact number on every page.`
 
   /* ---------------------------------------------------------------
      THE GUIDE (mascot). Pre-written lines, no AI.
-     {days} = days to the fest, {left} = open to-do tasks.
+     {name} = meta.leader, {days} = days to the fest, {left} = open to-do tasks.
+     Rumi talks to the leader as a friend: by name, warm, never "master".
      --------------------------------------------------------------- */
   guide: {
     name: "Rumi",
-    intro: "should we go? i'm getting bored.",
-    introGo: "yay! let's go",
-    landing: ["okay, stage 1 first.", "hi! start here?", "stage 1. come."],
+    /* start screen */
+    intro: "should we go, {name}? i'm getting bored.",
+    introGo: "yay! let's go, {name}!",
+    /* The brief Rumi gives between the start screen and the board.
+       Each line is one caption. About 50 words in all. */
+    brief: [
+      "hi! i'm Rumi.",
+      "{name} loves animals. that's why i'm here,",
+      "helping run this board with you.",
+      "this is the Pragyan 2026 sponsorship command room:",
+      "every step, from research to the signed deal.",
+      "click any box and i'll run over and open it.",
+      "tick tasks as you finish them.",
+      "ready? let's go."
+    ],
+    briefSkip: "skip",
+    landing: [
+      "okay {name}, stage 1 first. that's where it all starts.",
+      "hi {name}! let's start here, at Data & context.",
+      "here we go, {name}. stage 1, then we climb."
+    ],
     nodes: {
-      s1: "homework first. inventory's still open.",
-      s2: "prices live here. anchor high.",
-      "A-pro": "big brands. monster in january!",
-      "A-out": "warm intro, then deck. same day.",
-      "B-pro": "startups. incubators are gold.",
-      "B-out": "dm the founder. keep it short.",
-      "C-pro": "vendors! sandwich lady first.",
-      "C-out": "go in the evening. owners are in.",
-      s5: "no price floors yet. hmm.",
-      s6: "one checklist per sponsor.",
-      s7: "recap fast. renewals = real money.",
-      warm: "professors first. one week.",
-      side: "post daily. log reach on sundays."
+      s1: "homework first, {name}. the inventory list is still open.",
+      s2: "this is where prices live, {name}. always anchor high.",
+      "A-pro": "big brands, {name}! monster hunting starts in january.",
+      "A-out": "warm intro first, then the deck. same day, {name}.",
+      "B-pro": "startups! incubators are pure gold, {name}.",
+      "B-out": "dm the founder directly. short and sweet, {name}.",
+      "C-pro": "vendors! the sandwich lady goes first, {name}.",
+      "C-out": "visit in the evening, {name}. that's when owners are in.",
+      s5: "no price floors set yet, {name}. hmm, let's fix that.",
+      s6: "one checklist per sponsor, {name}. promises kept.",
+      s7: "send recaps fast, {name}. renewals are the real money.",
+      warm: "professors first, {name}. give them one week.",
+      side: "post daily, {name}. log the reach every sunday."
     },
     panels: {
-      tactics: "say the price. then shush.",
-      prompts: "check every link, ok?",
-      sheet: "links aren't real yet.",
-      contacts: "empty for now.",
-      todo: "{left} left. top one first.",
-      downloads: "save as pdf. i'll stamp it.",
-      vocab: "fancy words. you got this.",
-      rules: "pay first, then setup.",
-      team: "no names yet.",
-      parking: "ideas on hold."
+      tactics: "say the price, {name}, then stay quiet. they'll talk.",
+      prompts: "copy, paste, and check every link, okay {name}?",
+      sheet: "these links aren't real yet, {name}. add them soon.",
+      contacts: "empty for now, {name}. it fills up as we go.",
+      todo: "{left} left, {name}. let's knock out the top one.",
+      downloads: "save as pdf, {name}. i'll stamp your name on it.",
+      vocab: "fancy sponsor words. you've got this, {name}.",
+      rules: "payment first, setup after. always, {name}.",
+      team: "no names yet, {name}. the team comes later.",
+      parking: "good ideas on hold, {name}. not forgotten."
     },
     tips: [
-      "instant yes = too cheap.",
-      "trade, don't give.",
-      "'not now' = later. note the month.",
-      "no reply? wrong person.",
-      "discount or extra. never both.",
-      "one hard number > big claims.",
-      "follow up in 3 days."
+      "an instant yes means we priced too low, {name}.",
+      "trade, don't give, {name}. every extra earns something.",
+      "'not now' means later, {name}. note the month.",
+      "no reply usually means the wrong person, {name}.",
+      "discount or extra, {name}. never both.",
+      "one hard number beats big claims, {name}.",
+      "follow up in 3 days, {name}. politely.",
+      "fun fact: {name} loves animals. that's why i exist.",
+      "{name} made this board, and i keep it company."
     ],
-    arrive: ["here?", "comfy.", "mrrp.", "now what?", "nice spot."],
-    opening: ["got it!", "opening!", "on it."],
-    nudge: ["psst. this one's waiting.", "this one has to-dos.", "look here?"],
-    wake: "huh? i'm up.",
-    taskDone: ["nice. {left} to go.", "done! {left} left.", "ooh, progress."],
-    allDone: "all done?! treats please.",
-    taskUndone: "back on the list.",
-    copied: "copied!",
-    placeholder: "fake link. add the real one.",
-    pdf: "save as pdf. stamped it.",
-    pitch: "no watermark on this one.",
-    back: "back to the map."
+    arrive: ["here, {name}?", "comfy spot. thanks, {name}.", "mrrp. now what, {name}?", "nice view from here, {name}.", "okay {name}, i'm here."],
+    opening: ["got it, {name}!", "opening it for you!", "on it, {name}."],
+    nudge: [
+      "psst, {name}. this one's still waiting.",
+      "{name}, this one has to-dos left.",
+      "look here, {name}? unfinished stuff."
+    ],
+    wake: "huh? i'm up, {name}. just resting my eyes.",
+    taskDone: ["nice one, {name}! {left} to go.", "done! {left} left, {name}.", "ooh, progress. proud of you, {name}."],
+    allDone: "all done, {name}?! treats please.",
+    taskUndone: "back on the list, {name}. no worries.",
+    copied: "copied, {name}!",
+    placeholder: "that's a fake link, {name}. add the real one.",
+    pdf: "save as pdf, {name}. i stamped it.",
+    pitch: "no watermark on this one, {name}. it's for sponsors.",
+    back: "back to the map, {name}."
   },
 
   /* ---------------------------------------------------------------

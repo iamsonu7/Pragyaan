@@ -8,9 +8,9 @@ The full brief, including every fact the board must hold, is in `docs/BRIEF.md`.
 - Don't invent facts. Keep `[VERIFY]` on unconfirmed guesses.
 - v1 has no volunteer names. Keep role placeholders and `#…-link` placeholder links until the owner supplies the real ones.
 - Style (v3, chosen by the owner): soft UI / neumorphism, mostly white with shades of blue. Royal blue = Big brands, ocean cyan = Startups & local, periwinkle = Vendors, steel blue = shared, pink only for to-do. Raised surfaces, pressed states sink in. Lively but smooth motion; respect `prefers-reduced-motion`.
-- Start screen says "Pragyan command room"; swipe up or click to enter. Optional photo at `img/intro.jpg` (hidden if missing).
+- Start screen says "Pragyan command room"; swipe up or click to enter. Then Rumi sits centre and gives a ~50-word brief as rolling captions (`guide.brief`), skippable, then the board opens. Optional photo at `img/intro.jpg` (hidden if missing).
 - Mascot "Rumi" is a small blue kitten (about two cursors tall). She only walks, runs and jumps between box tops and the floor; she never flies. Click anywhere and she goes there; click a stage and she runs over, paws it and it opens. Her lines are short, casual and pre-written, with no AI.
-- Rumi speaks her lines with the browser's speech engine (no meows: the owner found them robotic). UI sounds are synthesised with Web Audio in `js/sound.js` (no audio files): a faint tick on buttons, a soft swoosh for views. Keep them minimal and quiet; the Sound switch mutes them.
+- Rumi has no voice: no speech and no meows (the owner found both bad). Her lines are text only. She calls the leader by name (`{name}`) as a warm, respectful friend, never "master", and lets viewers know the leader loves animals. UI sounds are synthesised with Web Audio in `js/sound.js` (no audio files): a faint tick on buttons, a soft swoosh for views. Keep them minimal and quiet; the Sound switch mutes them.
 - Every downloaded PDF carries the `iamsonu7` watermark and a "downloaded" stamp, EXCEPT the sponsor pitch brochure.
 - Footer mark: `Navy Knight project · iamsonu7` → github.com/iamsonu7.
 - If you change cached files or their list, bump `VERSION` in `sw.js`.
